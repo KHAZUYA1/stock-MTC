@@ -60,6 +60,7 @@ import {
   Shield,
   Wrench,
   UserCheck,
+  UserPlus,
   LogIn,
   MessageCircle,
   BellRing,
@@ -128,9 +129,10 @@ const SUPPORTED_LANGUAGES = [
 const UI_TRANSLATIONS = {
   id: {
     adminBadge: "Admin",
-    guestBadge: "Tamu",
+    guestBadge: "User (Lihat Saja)",
     loginAdmin: "Login Admin",
-    logoutAdmin: "Keluar Admin (Mode Tamu)",
+    logoutAdmin: "Keluar Admin (Mode User)",
+    lockSession: "Kunci Layar / Logout",
     firebaseLive: "Firebase Live",
     localMode: "Local Mode",
     itemsSuffix: "item",
@@ -270,12 +272,16 @@ const UI_TRANSLATIONS = {
     resetSectionTitle: "Reset Stok & Data (Verifikasi Sandi Admin)",
     resetSectionDesc:
       "Setiap aksi reset meminta konfirmasi dan verifikasi Sandi Admin terlebih dahulu.",
+    whitelistTitle: "Daftar Email Diizinkan (Akses Terbatas)",
+    whitelistDesc:
+      "Hanya Admin dan email yang terdaftar & aktif di bawah ini yang dapat melewati halaman login awal.",
   },
   en: {
     adminBadge: "Admin",
-    guestBadge: "Guest",
+    guestBadge: "User (Lihat Saja)",
     loginAdmin: "Admin Login",
-    logoutAdmin: "Exit Admin (Guest Mode)",
+    logoutAdmin: "Exit Admin (User)",
+    lockSession: "Lock / Logout",
     firebaseLive: "Firebase Live",
     localMode: "Local Mode",
     itemsSuffix: "items",
@@ -414,1014 +420,30 @@ const UI_TRANSLATIONS = {
     resetSectionTitle: "Stock & Data Reset (Admin Password Required)",
     resetSectionDesc:
       "Every reset action requires confirmation and Admin password verification first.",
+    whitelistTitle: "Allowed Email Whitelist (Restricted Access)",
+    whitelistDesc:
+      "Only Admin and active registered emails listed below can pass the initial login gate.",
   },
-  ko: {
-    adminBadge: "관리자",
-    guestBadge: "게스트",
-    loginAdmin: "관리자 로그인",
-    logoutAdmin: "관리자 종료 (게스트)",
-    firebaseLive: "Firebase 실시간",
-    localMode: "로컬 모드",
-    itemsSuffix: "개 품목",
-    periodLabel: "기간",
-    exportExcel: "엑셀 내보내기",
-    quickScanTitle: "빠른 스캔",
-    quickScanPlaceholder: "바코드 스캔 또는 부품 코드 입력 (예: BR001)...",
-    processBtn: "처리",
-    totalItemsLabel: "총 품목 수",
-    activeLabel: "재고 보유",
-    emptyLabel: "재고 없음",
-    totalStockLabel: "총 현재 재고",
-    initialStockLabel: "초기 재고",
-    inOutLabel: "입출고 내역",
-    lowStockLabel: "안전재고 이하 (ROP)",
-    defaultRopHint: "기본 최소 기준",
-    languageLabel: "시스템 언어",
+};
+
+const getLocalizedTr = (langCode) => {
+  const base = UI_TRANSLATIONS.en;
+  const target = UI_TRANSLATIONS[langCode] || UI_TRANSLATIONS.id;
+  return {
+    ...base,
+    ...target,
     nav: {
-      dashboard: "입출고 대시보드",
-      master: "마스터 및 초기 재고",
-      bulk: "일괄 추가 및 가져오기",
-      mutations: "입출고 등록",
-      opname: "재고 실사",
-      history: "이력 및 보고서",
-      settings: "관리자 설정",
+      ...base.nav,
+      ...(target.nav || {}),
     },
-    criticalAlertTitle: "안전재고(ROP) 이하 경고",
-    sendWaReport: "WA 보고서 전송",
-    trendTitle: "입출고 추이 (6개월)",
-    categoryChartTitle: "카테고리별 재고 분포",
-    totalWarehouseStock: "총 창고 재고",
-    unitSuffix: "개",
-    reportSummaryTitle: "재고 보고서 요약",
-    reportSummaryDesc:
-      "카테고리별 재고 집계 및 초기화 작업 (관리자 비밀번호 필요).",
-    resetZeroBtn: "재고 0으로 초기화",
-    resetWipeBtn: "전체 초기화 (품목 삭제)",
-    colCategory: "카테고리",
-    colItemCount: "품목 수",
-    colTotalStock: "총 재고",
-    colStockShare: "재고 비중",
-    showingPrefix: "표시 중",
-    ofWord: "/",
-    addItemBtn: "품목 추가",
-    downloadTemplateBtn: "엑셀 양식 다운로드",
-    importInitialExcelBtn: "초기 재고 엑셀 가져오기",
-    resetTotalShortBtn: "전체 초기화",
-    searchPlaceholder: "코드, 부품명, 설비, 랙 검색...",
-    allCategories: "전체 카테고리",
-    allStockStatus: "전체 재고 상태",
-    statusAvailable: "재고 있음 (> 0)",
-    statusCritical: "안전재고 이하 (≤ ROP)",
-    statusEmpty: "재고 없음 (= 0)",
-    colPartCode: "부품 코드",
-    colPartName: "부품명",
-    colLocation: "위치",
-    colCurrentStock: "현재 재고",
-    colRop: "ROP",
-    colAction: "작업",
-    emptyMasterMsg:
-      "품목이 없거나 필터와 일치하지 않습니다. 엑셀을 가져오거나 품목을 추가하세요.",
-    bulkTitle: "일괄 추가 및 엑셀 가져오기",
-    bulkDesc: "표에 직접 입력하거나 템플릿을 사용해 엑셀 파일을 업로드하세요.",
-    tplMasterBtn: "마스터 엑셀 양식",
-    impMasterBtn: "마스터 엑셀 가져오기",
-    tplMutBtn: "입출고 양식",
-    impMutBtn: "입출고 가져오기",
-    colMachine: "설비",
-    colUnit: "단위",
-    colDelete: "삭제",
-    addRowBtn: "+ 행 추가",
-    saveBulkBtn: "모든 행 마스터에 저장",
-    singleMutTitle: "입출고 내역 등록",
-    mutTypeLabel: "유형",
-    mutInOption: "IN (입고 +)",
-    mutOutOption: "OUT (출고 -)",
-    selectItemLabel: "품목 선택",
-    emptyCatalogOption: "-- 품목 목록이 비어 있습니다 --",
-    qtyLabel: "수량 (Qty)",
-    dateLabel: "날짜",
-    sourceCatLabel: "출처 / 구분",
-    refLabel: "참조 (WO / PO)",
-    notesLabel: "비고",
-    saveMutBtn: "내역 저장",
-    mutPeriodPrefix: "입출고 기간",
-    dlTplMutShort: "입출고 양식 다운로드",
-    impExcelMutShort: "입출고 엑셀 가져오기",
-    colDate: "날짜",
-    colType: "유형",
-    colItem: "품목",
-    colQty: "수량",
-    colRef: "참조",
-    noMonthTxMsg: "이번 달 거래 내역이 없습니다.",
-    opnameTitle: "월간 재고 실사",
-    opnameDesc: "현장 실사 수량과 시스템 재고를 비교 조정합니다.",
-    saveOpnameBtn: "실사 조정 저장",
-    colSystem: "시스템",
-    colPhysical: "실사",
-    colDiff: "차이",
-    colNote: "메모",
-    historyTitle: "전체 입출고 / 실사 이력",
-    totalRecordedPrefix: "총 기록:",
-    txWord: "건",
-    allWord: "전체",
-    downloadReportBtn: "엑셀 보고서 다운로드",
-    colRefNotes: "참조 및 비고",
-    noHistoryMsg: "거래 이력이 없습니다.",
-    settingsTitle: "화면, 심볼 및 사이트 설정",
-    adminActiveBadge: "관리자 모드 활성",
-    lockedBadge: "잠김 (관리자 로그인)",
-    siteNameLabel: "웹사이트 이름",
-    subtitleLabel: "부제목 / 태그라인",
-    warehouseNameLabel: "보관소 이름",
-    logoPresetLabel: "기본 로고 심볼",
-    logoSymbolLabel: "텍스트 심볼 / 이니셜",
-    logoUrlLabel: "사용자 지정 로고 URL (선택)",
-    accentColorLabel: "강조 색상",
-    displayModeLabel: "화면 모드",
-    darkModeOption: "다크 (Dark)",
-    lightModeOption: "라이트 (Light)",
-    customNavTitle: "좌측 메뉴 이름 사용자 지정",
-    signerPrepLabel: "작성자",
-    signerAppLabel: "승인자",
-    waReportLabel: "WhatsApp 보고 번호",
-    adminEmailLabel: "관리자 이메일",
-    newPassLabel: "새 비밀번호",
-    confirmPassLabel: "새 비밀번호 확인",
-    compactTableLabel: "조밀한 표 (Compact)",
-    saveSettingsBtn: "관리자 설정 저장",
-    firebaseTitle: "Firebase Firestore 연결",
-    firebaseDescPrefix: "기본 구성은 상단의",
-    firebaseDescSuffix: "에서 불러옵니다:",
-    connectFirebaseBtn: "Firebase 연결",
-    syncNowBtn: "지금 동기화",
-    resetSectionTitle: "재고 및 데이터 초기화 (관리자 비밀번호 확인)",
-    resetSectionDesc:
-      "모든 초기화 작업은 확인 및 관리자 비밀번호 검증이 필요합니다.",
-  },
-  ja: {
-    adminBadge: "管理者",
-    guestBadge: "ゲスト",
-    loginAdmin: "管理者ログイン",
-    logoutAdmin: "管理者終了（ゲスト）",
-    firebaseLive: "Firebase ライブ",
-    localMode: "ローカルモード",
-    itemsSuffix: "点",
-    periodLabel: "期間",
-    exportExcel: "Excel出力",
-    quickScanTitle: "クイックスキャン",
-    quickScanPlaceholder: "バーコード読取または品番入力（例: BR001）...",
-    processBtn: "実行",
-    totalItemsLabel: "総品目数",
-    activeLabel: "在庫あり",
-    emptyLabel: "在庫なし",
-    totalStockLabel: "現在総在庫",
-    initialStockLabel: "初期在庫",
-    inOutLabel: "入出庫実績",
-    lowStockLabel: "発注点以下（ROP）",
-    defaultRopHint: "デフォルト最小基準",
-    languageLabel: "システム言語",
-    nav: {
-      dashboard: "入出庫ダッシュボード",
-      master: "マスタ＆初期在庫",
-      bulk: "一括追加＆取込",
-      mutations: "入出庫登録",
-      opname: "棚卸管理",
-      history: "履歴＆レポート",
-      settings: "管理者設定",
-    },
-    criticalAlertTitle: "発注点（ROP）以下アラート",
-    sendWaReport: "WAレポート送信",
-    trendTitle: "入出庫推移（6ヶ月）",
-    categoryChartTitle: "カテゴリ別在庫分布",
-    totalWarehouseStock: "倉庫総在庫",
-    unitSuffix: "個",
-    reportSummaryTitle: "在庫レポート概要",
-    reportSummaryDesc:
-      "カテゴリ別在庫集計とリセット操作（管理者パスワード要）。",
-    resetZeroBtn: "在庫を0にリセット",
-    resetWipeBtn: "全リセット（品目削除）",
-    colCategory: "カテゴリ",
-    colItemCount: "品目数",
-    colTotalStock: "総在庫",
-    colStockShare: "在庫比率",
-    showingPrefix: "表示中",
-    ofWord: "/",
-    addItemBtn: "品目追加",
-    downloadTemplateBtn: "Excelテンプレート取得",
-    importInitialExcelBtn: "初期在庫Excel取込",
-    resetTotalShortBtn: "全リセット",
-    searchPlaceholder: "コード、部品名、設備、棚を検索...",
-    allCategories: "全カテゴリ",
-    allStockStatus: "全在庫ステータス",
-    statusAvailable: "在庫あり（> 0）",
-    statusCritical: "発注点以下（≤ ROP）",
-    statusEmpty: "在庫なし（= 0）",
-    colPartCode: "品番",
-    colPartName: "部品名",
-    colLocation: "保管場所",
-    colCurrentStock: "現在庫",
-    colRop: "ROP",
-    colAction: "操作",
-    emptyMasterMsg:
-      "品目がないか条件に一致しません。Excelを取込むか品目を追加してください。",
-    bulkTitle: "一括追加＆Excel取込",
-    bulkDesc:
-      "表に直接入力するか、テンプレートを使ってExcelファイルをアップロードしてください。",
-    tplMasterBtn: "マスタExcelテンプレート",
-    impMasterBtn: "マスタExcel取込",
-    tplMutBtn: "入出庫テンプレート",
-    impMutBtn: "入出庫取込",
-    colMachine: "設備",
-    colUnit: "単位",
-    colDelete: "削除",
-    addRowBtn: "+ 行追加",
-    saveBulkBtn: "全行をマスタに保存",
-    singleMutTitle: "入出庫登録",
-    mutTypeLabel: "区分",
-    mutInOption: "IN（入庫 +）",
-    mutOutOption: "OUT（出庫 -）",
-    selectItemLabel: "品目選択",
-    emptyCatalogOption: "-- 品目マスタが空です --",
-    qtyLabel: "数量（Qty）",
-    dateLabel: "日付",
-    sourceCatLabel: "発生元 / 区分",
-    refLabel: "参照（WO / PO）",
-    notesLabel: "備考",
-    saveMutBtn: "入出庫を保存",
-    mutPeriodPrefix: "入出庫期間",
-    dlTplMutShort: "入出庫テンプレート取得",
-    impExcelMutShort: "入出庫Excel取込",
-    colDate: "日付",
-    colType: "区分",
-    colItem: "品目",
-    colQty: "数量",
-    colRef: "参照",
-    noMonthTxMsg: "今月の取引履歴はありません。",
-    opnameTitle: "月次棚卸",
-    opnameDesc: "実地棚卸数とシステム在庫の差異を調整します。",
-    saveOpnameBtn: "棚卸調整を保存",
-    colSystem: "システム",
-    colPhysical: "実地",
-    colDiff: "差異",
-    colNote: "メモ",
-    historyTitle: "入出庫・棚卸 全履歴",
-    totalRecordedPrefix: "記録件数:",
-    txWord: "件",
-    allWord: "すべて",
-    downloadReportBtn: "Excelレポート出力",
-    colRefNotes: "参照・備考",
-    noHistoryMsg: "取引履歴がありません。",
-    settingsTitle: "表示・シンボル・サイト設定",
-    adminActiveBadge: "管理者モード有効",
-    lockedBadge: "ロック中（要ログイン）",
-    siteNameLabel: "サイト名",
-    subtitleLabel: "サブタイトル",
-    warehouseNameLabel: "保管場所名",
-    logoPresetLabel: "既定ロゴシンボル",
-    logoSymbolLabel: "テキストシンボル / 略称",
-    logoUrlLabel: "カスタムロゴ画像URL（任意）",
-    accentColorLabel: "アクセントカラー",
-    displayModeLabel: "表示モード",
-    darkModeOption: "ダーク",
-    lightModeOption: "ライト",
-    customNavTitle: "左メニュー表示名のカスタマイズ",
-    signerPrepLabel: "作成者",
-    signerAppLabel: "承認者",
-    waReportLabel: "WhatsApp報告先番号",
-    adminEmailLabel: "管理者メール",
-    newPassLabel: "新しいパスワード",
-    confirmPassLabel: "新しいパスワード確認",
-    compactTableLabel: "コンパクト表",
-    saveSettingsBtn: "管理者設定を保存",
-    firebaseTitle: "Firebase Firestore 接続",
-    firebaseDescPrefix: "既定設定はファイルの先頭にある",
-    firebaseDescSuffix: "から読み込まれます：",
-    connectFirebaseBtn: "Firebase接続",
-    syncNowBtn: "今すぐ同期",
-    resetSectionTitle: "在庫・データリセット（管理者パスワード確認）",
-    resetSectionDesc: "リセット実行時は確認と管理者パスワード認証が必要です。",
-  },
-  zh: {
-    adminBadge: "管理员",
-    guestBadge: "访客",
-    loginAdmin: "管理员登录",
-    logoutAdmin: "退出管理员（访客）",
-    firebaseLive: "Firebase 实时",
-    localMode: "本地模式",
-    itemsSuffix: "项",
-    periodLabel: "期间",
-    exportExcel: "导出 Excel",
-    quickScanTitle: "快速扫描",
-    quickScanPlaceholder: "扫码或输入零件编号（如 BR001）...",
-    processBtn: "处理",
-    totalItemsLabel: "物料总数",
-    activeLabel: "有库存",
-    emptyLabel: "零库存",
-    totalStockLabel: "当前总库存",
-    initialStockLabel: "期初库存",
-    inOutLabel: "出入库统计",
-    lowStockLabel: "低于安全库存 (ROP)",
-    defaultRopHint: "默认最低阈值",
-    languageLabel: "系统语言",
-    nav: {
-      dashboard: "出入库仪表盘",
-      master: "主数据与期初库存",
-      bulk: "批量添加与导入",
-      mutations: "出入库登记",
-      opname: "库存盘点",
-      history: "历史记录与报表",
-      settings: "管理员设置",
-    },
-    criticalAlertTitle: "库存 ≤ ROP 预警",
-    sendWaReport: "发送 WA 报告",
-    trendTitle: "出入库趋势（近6个月）",
-    categoryChartTitle: "按类别库存分布",
-    totalWarehouseStock: "仓库总库存",
-    unitSuffix: "件",
-    reportSummaryTitle: "库存报表摘要",
-    reportSummaryDesc: "各类别库存汇总与重置操作（需验证管理员密码）。",
-    resetZeroBtn: "库存清零",
-    resetWipeBtn: "全部重置（清空物料）",
-    colCategory: "类别",
-    colItemCount: "物料数",
-    colTotalStock: "总库存",
-    colStockShare: "库存占比",
-    showingPrefix: "显示",
-    ofWord: "/",
-    addItemBtn: "添加物料",
-    downloadTemplateBtn: "下载 Excel 模板",
-    importInitialExcelBtn: "导入期初库存 Excel",
-    resetTotalShortBtn: "全部重置",
-    searchPlaceholder: "搜索编号、名称、设备、货架...",
-    allCategories: "所有类别",
-    allStockStatus: "所有库存状态",
-    statusAvailable: "有库存 (> 0)",
-    statusCritical: "库存预警 (≤ ROP)",
-    statusEmpty: "零库存 (= 0)",
-    colPartCode: "零件编号",
-    colPartName: "备件名称",
-    colLocation: "库位",
-    colCurrentStock: "当前库存",
-    colRop: "ROP",
-    colAction: "操作",
-    emptyMasterMsg: "物料列表为空或无匹配结果。请导入 Excel 文件或添加物料。",
-    bulkTitle: "批量添加与 Excel 导入",
-    bulkDesc: "直接在表格中填写，或使用模板上传 Excel 文件。",
-    tplMasterBtn: "主数据 Excel 模板",
-    impMasterBtn: "导入主数据 Excel",
-    tplMutBtn: "出入库模板",
-    impMutBtn: "导入出入库",
-    colMachine: "设备",
-    colUnit: "单位",
-    colDelete: "删除",
-    addRowBtn: "+ 添加行",
-    saveBulkBtn: "保存所有行到主数据",
-    singleMutTitle: "登记出入库",
-    mutTypeLabel: "出入库类型",
-    mutInOption: "IN（入库 +）",
-    mutOutOption: "OUT（出库 -）",
-    selectItemLabel: "选择物料",
-    emptyCatalogOption: "-- 物料列表为空 --",
-    qtyLabel: "数量 (Qty)",
-    dateLabel: "日期",
-    sourceCatLabel: "来源 / 类别",
-    refLabel: "单号 (WO / PO)",
-    notesLabel: "备注",
-    saveMutBtn: "保存记录",
-    mutPeriodPrefix: "出入库期间",
-    dlTplMutShort: "下载出入库模板",
-    impExcelMutShort: "导入出入库 Excel",
-    colDate: "日期",
-    colType: "类型",
-    colItem: "物料",
-    colQty: "数量",
-    colRef: "单号",
-    noMonthTxMsg: "本月暂无交易记录。",
-    opnameTitle: "月度库存盘点",
-    opnameDesc: "将现场实盘数量与系统库存余额进行调整。",
-    saveOpnameBtn: "保存盘点调整",
-    colSystem: "系统",
-    colPhysical: "实盘",
-    colDiff: "差异",
-    colNote: "说明",
-    historyTitle: "完整出入库 / 盘点历史",
-    totalRecordedPrefix: "累计记录:",
-    txWord: "条",
-    allWord: "全部",
-    downloadReportBtn: "导出 Excel 报表",
-    colRefNotes: "单号与备注",
-    noHistoryMsg: "暂无历史记录。",
-    settingsTitle: "外观、图标与站点设置",
-    adminActiveBadge: "管理员模式已启用",
-    lockedBadge: "已锁定（需管理员登录）",
-    siteNameLabel: "网站名称",
-    subtitleLabel: "副标题 / 标语",
-    warehouseNameLabel: "仓库名称",
-    logoPresetLabel: "默认图标",
-    logoSymbolLabel: "文字图标 / 缩写",
-    logoUrlLabel: "自定义 Logo 图片链接（可选）",
-    accentColorLabel: "强调色",
-    displayModeLabel: "显示模式",
-    darkModeOption: "深色 (Dark)",
-    lightModeOption: "浅色 (Light)",
-    customNavTitle: "自定义左侧导航菜单名称",
-    signerPrepLabel: "制表人",
-    signerAppLabel: "审批人",
-    waReportLabel: "WhatsApp 报告号码",
-    adminEmailLabel: "管理员邮箱",
-    newPassLabel: "新密码",
-    confirmPassLabel: "确认新密码",
-    compactTableLabel: "紧凑表格",
-    saveSettingsBtn: "保存管理员设置",
-    firebaseTitle: "Firebase Firestore 连接",
-    firebaseDescPrefix: "默认配置读取自顶部",
-    firebaseDescSuffix: "中的",
-    connectFirebaseBtn: "连接 Firebase",
-    syncNowBtn: "立即同步",
-    resetSectionTitle: "库存与数据重置（需管理员密码）",
-    resetSectionDesc: "每次重置前均需确认并验证管理员密码。",
-  },
-  de: {
-    adminBadge: "Admin",
-    guestBadge: "Gast",
-    loginAdmin: "Admin-Login",
-    logoutAdmin: "Admin verlassen (Gast)",
-    firebaseLive: "Firebase Live",
-    localMode: "Lokalmodus",
-    itemsSuffix: "Artikel",
-    periodLabel: "Zeitraum",
-    exportExcel: "Excel exportieren",
-    quickScanTitle: "SCHNELLSCAN",
-    quickScanPlaceholder: "Barcode scannen oder Code eingeben (z. B. BR001)...",
-    processBtn: "Ausführen",
-    totalItemsLabel: "ARTIKEL GESAMT",
-    activeLabel: "Aktiv",
-    emptyLabel: "Leer",
-    totalStockLabel: "AKTUELLER GESAMTBESTAND",
-    initialStockLabel: "Anfangsbestand",
-    inOutLabel: "ZU- / ABGÄNGE",
-    lowStockLabel: "BESTAND ≤ MELDEBESTAND",
-    defaultRopHint: "Standard-Mindestbestand",
-    languageLabel: "Systemsprache",
-    nav: {
-      dashboard: "Zu- / Abgang Dashboard",
-      master: "Stamm & Anfangsbestand",
-      bulk: "Massenanlage & Import",
-      mutations: "Zu- / Abgänge",
-      opname: "Inventur",
-      history: "Verlauf & Berichte",
-      settings: "Admin-Einstellungen",
-    },
-    criticalAlertTitle: "Warnung Bestand ≤ ROP",
-    sendWaReport: "WA-Bericht senden",
-    trendTitle: "Zu- / Abgangstrend (6 Monate)",
-    categoryChartTitle: "Bestandsverteilung nach Kategorie",
-    totalWarehouseStock: "Gesamtlagerbestand",
-    unitSuffix: "Einheiten",
-    reportSummaryTitle: "Inventarbericht-Zusammenfassung",
-    reportSummaryDesc:
-      "Bestandsübersicht nach Kategorie und Reset-Aktionen (Admin-Passwort).",
-    resetZeroBtn: "Bestand auf 0 setzen",
-    resetWipeBtn: "Alles zurücksetzen (Artikel löschen)",
-    colCategory: "Kategorie",
-    colItemCount: "Anzahl Artikel",
-    colTotalStock: "Gesamtbestand",
-    colStockShare: "Bestandsanteil",
-    showingPrefix: "Zeige",
-    ofWord: "von",
-    addItemBtn: "Artikel hinzufügen",
-    downloadTemplateBtn: "Excel-Vorlage laden",
-    importInitialExcelBtn: "Anfangsbestand Excel importieren",
-    resetTotalShortBtn: "Alles zurücksetzen",
-    searchPlaceholder: "Code, Teile-Name, Maschine, Fach suchen...",
-    allCategories: "Alle Kategorien",
-    allStockStatus: "Alle Bestandsstatus",
-    statusAvailable: "Verfügbar (> 0)",
-    statusCritical: "Niedriger Bestand (≤ ROP)",
-    statusEmpty: "Leer (= 0)",
-    colPartCode: "Teilenummer",
-    colPartName: "Ersatzteilname",
-    colLocation: "Lagerort",
-    colCurrentStock: "Aktueller Bestand",
-    colRop: "ROP",
-    colAction: "Aktion",
-    emptyMasterMsg:
-      "Artikelliste ist leer oder entspricht nicht dem Filter. Excel importieren oder Artikel anlegen.",
-    bulkTitle: "Massenanlage & Excel-Import",
-    bulkDesc:
-      "Direkt in die Tabelle eingeben oder Excel-Datei mit Vorlage hochladen.",
-    tplMasterBtn: "Stammdaten-Excel-Vorlage",
-    impMasterBtn: "Stammdaten-Excel importieren",
-    tplMutBtn: "Zu-/Abgang-Vorlage",
-    impMutBtn: "Zu-/Abgang importieren",
-    colMachine: "Maschine",
-    colUnit: "Einheit",
-    colDelete: "Löschen",
-    addRowBtn: "+ Zeile hinzufügen",
-    saveBulkBtn: "Alle Zeilen in Stamm speichern",
-    singleMutTitle: "Zu- / Abgang erfassen",
-    mutTypeLabel: "Bewegungsart",
-    mutInOption: "IN (Zugang +)",
-    mutOutOption: "OUT (Abgang -)",
-    selectItemLabel: "Artikel wählen",
-    emptyCatalogOption: "-- Artikelliste leer --",
-    qtyLabel: "Menge (Qty)",
-    dateLabel: "Datum",
-    sourceCatLabel: "Quelle / Kategorie",
-    refLabel: "Referenz (WO / PO)",
-    notesLabel: "Bemerkungen",
-    saveMutBtn: "Buchung speichern",
-    mutPeriodPrefix: "Bewegungen Zeitraum",
-    dlTplMutShort: "Zu-/Abgang-Vorlage laden",
-    impExcelMutShort: "Zu-/Abgang Excel importieren",
-    colDate: "Datum",
-    colType: "Art",
-    colItem: "Artikel",
-    colQty: "Menge",
-    colRef: "Referenz",
-    noMonthTxMsg: "Keine Buchungen in diesem Monat.",
-    opnameTitle: "Monatliche Inventur",
-    opnameDesc: "Physische Zählung mit dem Systembestand abgleichen.",
-    saveOpnameBtn: "Inventurkorrektur speichern",
-    colSystem: "System",
-    colPhysical: "Physisch",
-    colDiff: "Abweichung",
-    colNote: "Notiz",
-    historyTitle: "Vollständiger Zu- / Abgang- & Inventurverlauf",
-    totalRecordedPrefix: "Gesamt erfasst:",
-    txWord: "Buchungen",
-    allWord: "ALLE",
-    downloadReportBtn: "Excel-Bericht herunterladen",
-    colRefNotes: "Referenz & Bemerkungen",
-    noHistoryMsg: "Noch keine Buchungen vorhanden.",
-    settingsTitle: "Darstellung, Symbol & Web-Identität",
-    adminActiveBadge: "Admin-Modus aktiv",
-    lockedBadge: "Gesperrt (Admin-Login)",
-    siteNameLabel: "Webseitenname",
-    subtitleLabel: "Untertitel / Claim",
-    warehouseNameLabel: "Lagername",
-    logoPresetLabel: "Standard-Logosymbol",
-    logoSymbolLabel: "Textsymbol / Kürzel",
-    logoUrlLabel: "Eigene Logo-Bild-URL (Optional)",
-    accentColorLabel: "Akzentfarbe",
-    displayModeLabel: "Anzeigemodus",
-    darkModeOption: "Dunkel (Dark)",
-    lightModeOption: "Hell (Light)",
-    customNavTitle: "Linke Navigationsmenüs anpassen",
-    signerPrepLabel: "Erstellt von",
-    signerAppLabel: "Freigegeben von",
-    waReportLabel: "WhatsApp-Berichtsnr.",
-    adminEmailLabel: "Admin-E-Mail",
-    newPassLabel: "Neues Passwort",
-    confirmPassLabel: "Neues Passwort bestätigen",
-    compactTableLabel: "Kompakte Tabelle",
-    saveSettingsBtn: "Admin-Einstellungen speichern",
-    firebaseTitle: "Firebase Firestore Verbindung",
-    firebaseDescPrefix: "Standardkonfiguration kommt aus",
-    firebaseDescSuffix: "oben in",
-    connectFirebaseBtn: "Firebase verbinden",
-    syncNowBtn: "Jetzt synchronisieren",
-    resetSectionTitle: "Bestands- & Daten-Reset (Admin-Passwort)",
-    resetSectionDesc:
-      "Jeder Reset erfordert Bestätigung und Prüfung des Admin-Passworts.",
-  },
-  es: {
-    adminBadge: "Admin",
-    guestBadge: "Invitado",
-    loginAdmin: "Acceso Admin",
-    logoutAdmin: "Salir de Admin (Invitado)",
-    firebaseLive: "Firebase en vivo",
-    localMode: "Modo local",
-    itemsSuffix: "artículos",
-    periodLabel: "Período",
-    exportExcel: "Exportar Excel",
-    quickScanTitle: "ESCANEO RÁPIDO",
-    quickScanPlaceholder:
-      "Escanear código o escribir código de parte (ej. BR001)...",
-    processBtn: "Procesar",
-    totalItemsLabel: "TOTAL ARTÍCULOS",
-    activeLabel: "Activos",
-    emptyLabel: "Vacíos",
-    totalStockLabel: "STOCK ACTUAL TOTAL",
-    initialStockLabel: "Stock inicial",
-    inOutLabel: "ENTRADAS / SALIDAS",
-    lowStockLabel: "STOCK ≤ PUNTO REORDEN",
-    defaultRopHint: "Umbral mínimo por defecto",
-    languageLabel: "Idioma del sistema",
-    nav: {
-      dashboard: "Panel IN / OUT",
-      master: "Maestro y Stock Inicial",
-      bulk: "Alta e Importación Masiva",
-      mutations: "Movimientos IN / OUT",
-      opname: "Inventario Físico",
-      history: "Historial y Reportes",
-      settings: "Ajustes de Admin",
-    },
-    criticalAlertTitle: "Alerta Stock ≤ ROP",
-    sendWaReport: "Enviar Reporte WA",
-    trendTitle: "Tendencia IN / OUT (6 Meses)",
-    categoryChartTitle: "Distribución de Stock por Categoría",
-    totalWarehouseStock: "Stock Total Almacén",
-    unitSuffix: "unidades",
-    reportSummaryTitle: "Resumen de Reporte de Inventario",
-    reportSummaryDesc:
-      "Desglose por categoría y acciones de reinicio (contraseña Admin).",
-    resetZeroBtn: "Reiniciar Stock a 0",
-    resetWipeBtn: "Reinicio Total (Vaciar Artículos)",
-    colCategory: "Categoría",
-    colItemCount: "Cant. Artículos",
-    colTotalStock: "Stock Total",
-    colStockShare: "Porcentaje",
-    showingPrefix: "Mostrando",
-    ofWord: "de",
-    addItemBtn: "Agregar Artículo",
-    downloadTemplateBtn: "Descargar Plantilla Excel",
-    importInitialExcelBtn: "Importar Stock Inicial Excel",
-    resetTotalShortBtn: "Reinicio Total",
-    searchPlaceholder: "Buscar código, repuesto, máquina, estante...",
-    allCategories: "Todas las Categorías",
-    allStockStatus: "Todos los Estados",
-    statusAvailable: "Disponible (> 0)",
-    statusCritical: "Stock Crítico (≤ ROP)",
-    statusEmpty: "Vacío (= 0)",
-    colPartCode: "Código Parte",
-    colPartName: "Nombre Repuesto",
-    colLocation: "Ubicación",
-    colCurrentStock: "Stock Actual",
-    colRop: "ROP",
-    colAction: "Acción",
-    emptyMasterMsg:
-      "La lista está vacía o no coincide con el filtro. Importa un Excel o agrega artículos.",
-    bulkTitle: "Alta Masiva e Importación Excel",
-    bulkDesc:
-      "Escribe directo en la tabla o sube un archivo Excel usando la plantilla.",
-    tplMasterBtn: "Plantilla Excel Maestro",
-    impMasterBtn: "Importar Excel Maestro",
-    tplMutBtn: "Plantilla IN / OUT",
-    impMutBtn: "Importar IN / OUT",
-    colMachine: "Máquina",
-    colUnit: "Unidad",
-    colDelete: "Borrar",
-    addRowBtn: "+ Agregar Fila",
-    saveBulkBtn: "Guardar Filas en Maestro",
-    singleMutTitle: "Registrar Movimiento IN / OUT",
-    mutTypeLabel: "Tipo de Movimiento",
-    mutInOption: "IN (Entrada +)",
-    mutOutOption: "OUT (Salida -)",
-    selectItemLabel: "Seleccionar Artículo",
-    emptyCatalogOption: "-- Catálogo vacío --",
-    qtyLabel: "Cantidad (Qty)",
-    dateLabel: "Fecha",
-    sourceCatLabel: "Origen / Categoría",
-    refLabel: "Referencia (WO / PO)",
-    notesLabel: "Notas",
-    saveMutBtn: "Guardar Movimiento",
-    mutPeriodPrefix: "Movimientos Período",
-    dlTplMutShort: "Descargar Plantilla IN/OUT",
-    impExcelMutShort: "Importar Excel IN/OUT",
-    colDate: "Fecha",
-    colType: "Tipo",
-    colItem: "Artículo",
-    colQty: "Cant.",
-    colRef: "Referencia",
-    noMonthTxMsg: "No hay transacciones en este mes.",
-    opnameTitle: "Inventario Físico Mensual",
-    opnameDesc: "Ajusta el conteo físico frente al saldo del sistema.",
-    saveOpnameBtn: "Guardar Ajustes de Inventario",
-    colSystem: "Sistema",
-    colPhysical: "Físico",
-    colDiff: "Diferencia",
-    colNote: "Nota",
-    historyTitle: "Historial Completo IN / OUT / INVENTARIO",
-    totalRecordedPrefix: "Total registrado:",
-    txWord: "transacciones",
-    allWord: "TODOS",
-    downloadReportBtn: "Descargar Reporte Excel",
-    colRefNotes: "Referencia y Notas",
-    noHistoryMsg: "Sin historial de transacciones.",
-    settingsTitle: "Ajustes de Apariencia, Símbolo e Identidad",
-    adminActiveBadge: "Modo Admin Activo",
-    lockedBadge: "Bloqueado (Acceso Admin)",
-    siteNameLabel: "Nombre del Sitio",
-    subtitleLabel: "Subtítulo / Lema",
-    warehouseNameLabel: "Nombre de Almacén",
-    logoPresetLabel: "Símbolo de Logo Base",
-    logoSymbolLabel: "Símbolo Texto / Iniciales",
-    logoUrlLabel: "URL de Logo Personalizado (Opcional)",
-    accentColorLabel: "Color de Acento",
-    displayModeLabel: "Modo de Pantalla",
-    darkModeOption: "Oscuro (Dark)",
-    lightModeOption: "Claro (Light)",
-    customNavTitle: "Personalizar Etiquetas del Menú Izquierdo",
-    signerPrepLabel: "Preparado Por",
-    signerAppLabel: "Aprobado Por",
-    waReportLabel: "N.º WhatsApp Reportes",
-    adminEmailLabel: "Correo Admin",
-    newPassLabel: "Nueva Contraseña",
-    confirmPassLabel: "Confirmar Nueva Contraseña",
-    compactTableLabel: "Tabla Compacta",
-    saveSettingsBtn: "Guardar Ajustes de Admin",
-    firebaseTitle: "Conexión Firebase Firestore",
-    firebaseDescPrefix: "La configuración por defecto viene de",
-    firebaseDescSuffix: "en la parte superior de",
-    connectFirebaseBtn: "Conectar Firebase",
-    syncNowBtn: "Sincronizar Ahora",
-    resetSectionTitle: "Reinicio de Stock y Datos (Contraseña Admin)",
-    resetSectionDesc:
-      "Cada reinicio solicita confirmación y verificación de contraseña Admin.",
-  },
-  fr: {
-    adminBadge: "Admin",
-    guestBadge: "Invité",
-    loginAdmin: "Connexion Admin",
-    logoutAdmin: "Quitter Admin (Invité)",
-    firebaseLive: "Firebase en direct",
-    localMode: "Mode local",
-    itemsSuffix: "articles",
-    periodLabel: "Période",
-    exportExcel: "Exporter Excel",
-    quickScanTitle: "SCAN RAPIDE",
-    quickScanPlaceholder: "Scanner ou saisir le code pièce (ex. BR001)...",
-    processBtn: "Valider",
-    totalItemsLabel: "TOTAL ARTICLES",
-    activeLabel: "Actifs",
-    emptyLabel: "Rupture",
-    totalStockLabel: "STOCK ACTUEL TOTAL",
-    initialStockLabel: "Stock initial",
-    inOutLabel: "MOUVEMENTS IN / OUT",
-    lowStockLabel: "STOCK ≤ SEUIL ROP",
-    defaultRopHint: "Seuil minimum par défaut",
-    languageLabel: "Langue du système",
-    nav: {
-      dashboard: "Tableau de bord IN / OUT",
-      master: "Catalogue & Stock Initial",
-      bulk: "Ajout & Import en Masse",
-      mutations: "Mouvements IN / OUT",
-      opname: "Inventaire Physique",
-      history: "Historique & Rapports",
-      settings: "Paramètres Admin",
-    },
-    criticalAlertTitle: "Alerte Stock ≤ ROP",
-    sendWaReport: "Envoyer Rapport WA",
-    trendTitle: "Tendance IN / OUT (6 Mois)",
-    categoryChartTitle: "Répartition du Stock par Catégorie",
-    totalWarehouseStock: "Stock Total Dépôt",
-    unitSuffix: "unités",
-    reportSummaryTitle: "Résumé du Rapport d’Inventaire",
-    reportSummaryDesc:
-      "Récapitulatif par catégorie et réinitialisation (mot de passe Admin).",
-    resetZeroBtn: "Réinitialiser Stock à 0",
-    resetWipeBtn: "Réinitialisation Totale (Vider)",
-    colCategory: "Catégorie",
-    colItemCount: "Nb Articles",
-    colTotalStock: "Stock Total",
-    colStockShare: "Part Stock",
-    showingPrefix: "Affichage",
-    ofWord: "sur",
-    addItemBtn: "Ajouter Article",
-    downloadTemplateBtn: "Télécharger Modèle Excel",
-    importInitialExcelBtn: "Importer Stock Initial Excel",
-    resetTotalShortBtn: "Tout Réinitialiser",
-    searchPlaceholder: "Rechercher code, pièce, machine, casier...",
-    allCategories: "Toutes Catégories",
-    allStockStatus: "Tous États de Stock",
-    statusAvailable: "Disponible (> 0)",
-    statusCritical: "Stock Critique (≤ ROP)",
-    statusEmpty: "Rupture (= 0)",
-    colPartCode: "Code Pièce",
-    colPartName: "Désignation Pièce",
-    colLocation: "Emplacement",
-    colCurrentStock: "Stock Actuel",
-    colRop: "ROP",
-    colAction: "Action",
-    emptyMasterMsg:
-      "Liste vide ou sans correspondance. Importez un fichier Excel ou ajoutez des articles.",
-    bulkTitle: "Ajout en Masse & Import Excel",
-    bulkDesc:
-      "Saisissez directement dans le tableau ou importez un fichier Excel modèle.",
-    tplMasterBtn: "Modèle Excel Catalogue",
-    impMasterBtn: "Importer Excel Catalogue",
-    tplMutBtn: "Modèle IN / OUT",
-    impMutBtn: "Importer IN / OUT",
-    colMachine: "Machine",
-    colUnit: "Unité",
-    colDelete: "Suppr.",
-    addRowBtn: "+ Ajouter Ligne",
-    saveBulkBtn: "Enregistrer les Lignes au Catalogue",
-    singleMutTitle: "Enregistrer Mouvement IN / OUT",
-    mutTypeLabel: "Type de Mouvement",
-    mutInOption: "IN (Entrée +)",
-    mutOutOption: "OUT (Sortie -)",
-    selectItemLabel: "Choisir un Article",
-    emptyCatalogOption: "-- Catalogue vide --",
-    qtyLabel: "Quantité (Qty)",
-    dateLabel: "Date",
-    sourceCatLabel: "Source / Catégorie",
-    refLabel: "Référence (WO / PO)",
-    notesLabel: "Remarques",
-    saveMutBtn: "Enregistrer Mouvement",
-    mutPeriodPrefix: "Mouvements Période",
-    dlTplMutShort: "Télécharger Modèle IN/OUT",
-    impExcelMutShort: "Importer Excel IN/OUT",
-    colDate: "Date",
-    colType: "Type",
-    colItem: "Article",
-    colQty: "Qté",
-    colRef: "Référence",
-    noMonthTxMsg: "Aucune transaction ce mois-ci.",
-    opnameTitle: "Inventaire Mensuel",
-    opnameDesc: "Rapprochez le comptage physique avec le solde système.",
-    saveOpnameBtn: "Enregistrer Ajustements Inventaire",
-    colSystem: "Système",
-    colPhysical: "Physique",
-    colDiff: "Écart",
-    colNote: "Note",
-    historyTitle: "Historique Complet IN / OUT / INVENTAIRE",
-    totalRecordedPrefix: "Total enregistré :",
-    txWord: "transactions",
-    allWord: "TOUS",
-    downloadReportBtn: "Télécharger Rapport Excel",
-    colRefNotes: "Référence & Remarques",
-    noHistoryMsg: "Aucun historique disponible.",
-    settingsTitle: "Paramètres Apparence, Symbole & Identité",
-    adminActiveBadge: "Mode Admin Actif",
-    lockedBadge: "Verrouillé (Connexion Admin)",
-    siteNameLabel: "Nom du Site",
-    subtitleLabel: "Sous-titre / Slogan",
-    warehouseNameLabel: "Nom du Dépôt",
-    logoPresetLabel: "Symbole Logo par Défaut",
-    logoSymbolLabel: "Symbole Texte / Initiales",
-    logoUrlLabel: "URL Image Logo Personnalisée (Optionnel)",
-    accentColorLabel: "Couleur d’Accentuation",
-    displayModeLabel: "Mode d’Affichage",
-    darkModeOption: "Sombre (Dark)",
-    lightModeOption: "Clair (Light)",
-    customNavTitle: "Personnaliser les Menus de Gauche",
-    signerPrepLabel: "Préparé Par",
-    signerAppLabel: "Approuvé Par",
-    waReportLabel: "N° WhatsApp Rapports",
-    adminEmailLabel: "E-mail Admin",
-    newPassLabel: "Nouveau Mot de Passe",
-    confirmPassLabel: "Confirmer Mot de Passe",
-    compactTableLabel: "Tableau Compact",
-    saveSettingsBtn: "Enregistrer Paramètres Admin",
-    firebaseTitle: "Connexion Firebase Firestore",
-    firebaseDescPrefix: "La configuration par défaut provient de",
-    firebaseDescSuffix: "en haut de",
-    connectFirebaseBtn: "Connecter Firebase",
-    syncNowBtn: "Synchroniser Maintenant",
-    resetSectionTitle: "Réinitialisation Stock & Données (Mot de Passe Admin)",
-    resetSectionDesc:
-      "Chaque réinitialisation requiert confirmation et mot de passe Admin.",
-  },
-  ar: {
-    adminBadge: "مسؤول",
-    guestBadge: "زائر",
-    loginAdmin: "دخول المسؤول",
-    logoutAdmin: "خروج المسؤول (زائر)",
-    firebaseLive: "فايربيس مباشر",
-    localMode: "الوضع المحلي",
-    itemsSuffix: "صنف",
-    periodLabel: "الفترة",
-    exportExcel: "تصدير إكسل",
-    quickScanTitle: "مسح سريع",
-    quickScanPlaceholder: "امسح الرمز أو أدخل كود القطعة (مثال: BR001)...",
-    processBtn: "تنفيذ",
-    totalItemsLabel: "إجمالي الأصناف",
-    activeLabel: "نشط",
-    emptyLabel: "فارغ",
-    totalStockLabel: "إجمالي المخزون الحالي",
-    initialStockLabel: "الرصيد الافتتاحي",
-    inOutLabel: "حركة الإدخال / الإخراج",
-    lowStockLabel: "المخزون ≤ حد الطلب",
-    defaultRopHint: "الحد الأدنى الافتراضي",
-    languageLabel: "لغة النظام",
-    nav: {
-      dashboard: "لوحة الإدخال / الإخراج",
-      master: "الأصناف والرصيد الافتتاحي",
-      bulk: "إضافة واستيراد جماعي",
-      mutations: "حركات الإدخال / الإخراج",
-      opname: "جرد المخزون",
-      history: "السجل والتقارير",
-      settings: "إعدادات المسؤول",
-    },
-    criticalAlertTitle: "تنبيه المخزون ≤ حد الطلب",
-    sendWaReport: "إرسال تقرير واتساب",
-    trendTitle: "اتجاه الإدخال / الإخراج (6 أشهر)",
-    categoryChartTitle: "توزيع المخزون حسب الفئة",
-    totalWarehouseStock: "إجمالي مخزون المستودع",
-    unitSuffix: "وحدة",
-    reportSummaryTitle: "ملخص تقرير المخزون",
-    reportSummaryDesc:
-      "إحصاء الفئات وإجراءات التصفير (يتطلب كلمة مرور المسؤول).",
-    resetZeroBtn: "تصفير المخزون إلى 0",
-    resetWipeBtn: "إعادة ضبط شاملة (حذف الأصناف)",
-    colCategory: "الفئة",
-    colItemCount: "عدد الأصناف",
-    colTotalStock: "إجمالي المخزون",
-    colStockShare: "النسبة",
-    showingPrefix: "عرض",
-    ofWord: "من",
-    addItemBtn: "إضافة صنف",
-    downloadTemplateBtn: "تحميل قالب إكسل",
-    importInitialExcelBtn: "استيراد الرصيد الافتتاحي إكسل",
-    resetTotalShortBtn: "إعادة ضبط شاملة",
-    searchPlaceholder: "ابحث بالكود، اسم القطعة، المعدة، الرف...",
-    allCategories: "كل الفئات",
-    allStockStatus: "كل حالات المخزون",
-    statusAvailable: "متوفر (> 0)",
-    statusCritical: "مخزون حرج (≤ ROP)",
-    statusEmpty: "فارغ (= 0)",
-    colPartCode: "كود القطعة",
-    colPartName: "اسم قطعة الغيار",
-    colLocation: "الموقع",
-    colCurrentStock: "المخزون الحالي",
-    colRop: "ROP",
-    colAction: "إجراء",
-    emptyMasterMsg:
-      "قائمة الأصناف فارغة أو لا تطابق التصفية. استورد ملف إكسل أو أضف أصنافاً.",
-    bulkTitle: "إضافة جماعية واستيراد إكسل",
-    bulkDesc:
-      "أدخل البيانات مباشرة في الجدول أو ارفع ملف إكسل باستخدام القالب.",
-    tplMasterBtn: "قالب الأصناف إكسل",
-    impMasterBtn: "استيراد الأصناف إكسل",
-    tplMutBtn: "قالب الإدخال / الإخراج",
-    impMutBtn: "استيراد الإدخال / الإخراج",
-    colMachine: "المعدة",
-    colUnit: "الوحدة",
-    colDelete: "حذف",
-    addRowBtn: "+ إضافة صف",
-    saveBulkBtn: "حفظ جميع الصفوف في السجل",
-    singleMutTitle: "تسجيل حركة إدخال / إخراج",
-    mutTypeLabel: "نوع الحركة",
-    mutInOption: "IN (إدخال +)",
-    mutOutOption: "OUT (إخراج -)",
-    selectItemLabel: "اختر الصنف",
-    emptyCatalogOption: "-- قائمة الأصناف فارغة --",
-    qtyLabel: "الكمية (Qty)",
-    dateLabel: "التاريخ",
-    sourceCatLabel: "المصدر / الفئة",
-    refLabel: "المرجع (WO / PO)",
-    notesLabel: "ملاحظات",
-    saveMutBtn: "حفظ الحركة",
-    mutPeriodPrefix: "حركات الفترة",
-    dlTplMutShort: "تحميل قالب الإدخال/الإخراج",
-    impExcelMutShort: "استيراد إكسل الإدخال/الإخراج",
-    colDate: "التاريخ",
-    colType: "النوع",
-    colItem: "الصنف",
-    colQty: "الكمية",
-    colRef: "المرجع",
-    noMonthTxMsg: "لا توجد حركات مسجلة في هذا الشهر.",
-    opnameTitle: "جرد المخزون الشهري",
-    opnameDesc: "مطابقة العد الفعلي في الموقع مع رصيد النظام.",
-    saveOpnameBtn: "حفظ تسويات الجرد",
-    colSystem: "النظام",
-    colPhysical: "الفعلي",
-    colDiff: "الفرق",
-    colNote: "ملاحظة",
-    historyTitle: "السجل الكامل للإدخال / الإخراج / الجرد",
-    totalRecordedPrefix: "إجمالي المسجل:",
-    txWord: "حركة",
-    allWord: "الكل",
-    downloadReportBtn: "تحميل تقرير إكسل",
-    colRefNotes: "المرجع والملاحظات",
-    noHistoryMsg: "لا يوجد سجل حركات بعد.",
-    settingsTitle: "إعدادات المظهر والرمز والهوية",
-    adminActiveBadge: "وضع المسؤول نشط",
-    lockedBadge: "مقفل (دخول المسؤول)",
-    siteNameLabel: "اسم الموقع",
-    subtitleLabel: "العنوان الفرعي",
-    warehouseNameLabel: "اسم المستودع",
-    logoPresetLabel: "رمز الشعار الافتراضي",
-    logoSymbolLabel: "رمز نصي / أحرف",
-    logoUrlLabel: "رابط صورة شعار مخصص (اختياري)",
-    accentColorLabel: "اللون المميز",
-    displayModeLabel: "وضع العرض",
-    darkModeOption: "داكن (Dark)",
-    lightModeOption: "فاتح (Light)",
-    customNavTitle: "تخصيص أسماء قائمة التنقل الجانبية",
-    signerPrepLabel: "إعداد بواسطة",
-    signerAppLabel: "اعتماد بواسطة",
-    waReportLabel: "رقم واتساب للتقارير",
-    adminEmailLabel: "بريد المسؤول",
-    newPassLabel: "كلمة مرور جديدة",
-    confirmPassLabel: "تأكيد كلمة المرور الجديدة",
-    compactTableLabel: "جدول مضغوط",
-    saveSettingsBtn: "حفظ إعدادات المسؤول",
-    firebaseTitle: "اتصال Firebase Firestore",
-    firebaseDescPrefix: "يتم جلب الإعداد الافتراضي من",
-    firebaseDescSuffix: "في أعلى ملف",
-    connectFirebaseBtn: "ربط Firebase",
-    syncNowBtn: "مزامنة الآن",
-    resetSectionTitle: "تصفير المخزون والبيانات (كلمة مرور المسؤول)",
-    resetSectionDesc:
-      "يتطلب كل إجراء تصفير تأكيداً والتحقق من كلمة مرور المسؤول.",
-  },
+  };
 };
 
 const STORAGE_KEYS = {
   ROLE: "maintstock_react_role_v3",
+  AUTH_FLAG: "maintstock_react_auth_v3",
+  AUTH_EMAIL: "maintstock_react_auth_email_v3",
+  ALLOWED_USERS: "maintstock_react_allowed_users_v3",
   SETTINGS: "maintstock_react_settings_v3",
   SPAREPARTS: "maintstock_react_spareparts_v3",
   TRANSACTIONS: "maintstock_react_transactions_v3",
@@ -1840,8 +862,23 @@ function buildInitialCatalog() {
   return items;
 }
 
+const createDefaultAllowedUsers = (
+  adminEmail = ADMIN_CREDENTIALS.email,
+  adminPassword = ADMIN_CREDENTIALS.password,
+) => [
+  {
+    email: String(adminEmail || ADMIN_CREDENTIALS.email)
+      .trim()
+      .toLowerCase(),
+    password: String(adminPassword || ADMIN_CREDENTIALS.password),
+    name: "Administrator",
+    role: "admin",
+    active: true,
+  },
+];
+
 // ============================================================================
-// 3. UTILITAS PENYIMPANAN & EXCEL (XLSX PACKAGE)
+// 3. UTILITAS PENYIMPANAN & EXCEL
 // ============================================================================
 const getCurrentMonthStr = () => {
   const now = new Date();
@@ -1852,8 +889,6 @@ const getTodayStr = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
-
-const formatRp = (num) => "Rp " + (Number(num) || 0).toLocaleString("id-ID");
 
 const safeReadStorage = (key, fallbackFn) => {
   try {
@@ -1957,11 +992,7 @@ const parseSimpleCsv = (csvText) => {
   });
 };
 
-const parseSpreadsheetFile = async (file) => {
-  const lowerName = (file.name || "").toLowerCase();
-  if (lowerName.endsWith(".csv")) {
-    return parseSimpleCsv(await file.text());
-  }
+const ensureXlsxLoaded = async () => {
   if (
     typeof window !== "undefined" &&
     !window.XLSX &&
@@ -1984,7 +1015,15 @@ const parseSpreadsheetFile = async (file) => {
       document.head.appendChild(script);
     });
   }
-  const XLSXLib = typeof window !== "undefined" ? window.XLSX : null;
+  return typeof window !== "undefined" ? window.XLSX : null;
+};
+
+const parseSpreadsheetFile = async (file) => {
+  const lowerName = (file.name || "").toLowerCase();
+  if (lowerName.endsWith(".csv")) {
+    return parseSimpleCsv(await file.text());
+  }
+  const XLSXLib = await ensureXlsxLoaded();
   if (!XLSXLib) {
     return parseSimpleCsv(await file.text());
   }
@@ -1997,29 +1036,7 @@ const parseSpreadsheetFile = async (file) => {
 };
 
 const downloadSheetsAsExcel = async (sheets, fileName) => {
-  if (
-    typeof window !== "undefined" &&
-    !window.XLSX &&
-    typeof document !== "undefined"
-  ) {
-    await new Promise((resolve) => {
-      const existing = document.querySelector('script[data-xlsx-cdn="true"]');
-      if (existing) {
-        existing.addEventListener("load", () => resolve(), { once: true });
-        existing.addEventListener("error", () => resolve(), { once: true });
-        return;
-      }
-      const script = document.createElement("script");
-      script.src =
-        "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
-      script.async = true;
-      script.dataset.xlsxCdn = "true";
-      script.onload = () => resolve();
-      script.onerror = () => resolve();
-      document.head.appendChild(script);
-    });
-  }
-  const XLSXLib = typeof window !== "undefined" ? window.XLSX : null;
+  const XLSXLib = await ensureXlsxLoaded();
   if (!XLSXLib) {
     throw new Error("Library Excel tidak tersedia");
   }
@@ -2103,7 +1120,9 @@ function InOutTrendChart({ transactions, isDark }) {
         }`}
       >
         <div
-          className={`flex-1 grid grid-cols-6 gap-2 sm:gap-4 items-end pt-3 border-b pb-2 ${isDark ? "border-slate-800" : "border-slate-200"}`}
+          className={`flex-1 grid grid-cols-6 gap-2 sm:gap-4 items-end pt-3 border-b pb-2 ${
+            isDark ? "border-slate-800" : "border-slate-200"
+          }`}
         >
           {series.map((item, idx) => {
             const inPct = Math.min(
@@ -2184,7 +1203,11 @@ function CategoryDistributionChart({ spareparts, isDark, tr }) {
   return (
     <div className="space-y-3.5">
       <div
-        className={`rounded-xl p-3 border flex items-center justify-between ${isDark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-200"}`}
+        className={`rounded-xl p-3 border flex items-center justify-between ${
+          isDark
+            ? "bg-slate-950 border-slate-800"
+            : "bg-slate-50 border-slate-200"
+        }`}
       >
         <span className="text-xs font-mono uppercase text-slate-400">
           {tr.totalWarehouseStock}
@@ -2228,13 +1251,165 @@ function CategoryDistributionChart({ spareparts, isDark, tr }) {
 }
 
 // ============================================================================
-// 5. KOMPONEN UTAMA APLIKASI (APP)
+// 5. GERBANG LOGIN TERBATAS (RESTRICTED LOGIN GATE)
+// ============================================================================
+function RestrictedLoginGate({
+  siteName,
+  siteSubtitle,
+  warehouseName,
+  isDark,
+  primaryBtnClass,
+  logoElement,
+  defaultEmail,
+  onVerifyLogin,
+}) {
+  const [email, setEmail] = useState(defaultEmail || "");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg("");
+    setSubmitting(true);
+    try {
+      const res = await onVerifyLogin({ email, password });
+      if (!res?.ok) {
+        setErrorMsg(
+          res?.message ||
+            "Akses ditolak. Pastikan email sudah didaftarkan dan aktif oleh Admin.",
+        );
+      }
+    } catch {
+      setErrorMsg("Gagal memverifikasi kredensial login.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const cardCls = isDark
+    ? "bg-slate-900 border-slate-800 text-slate-100"
+    : "bg-white border-slate-200 text-slate-800 shadow-lg";
+  const inputCls = isDark
+    ? "bg-slate-950 border-slate-700 text-slate-100 placeholder-slate-500"
+    : "bg-slate-50 border-slate-300 text-slate-800 placeholder-slate-400";
+
+  return (
+    <div
+      className={`min-h-screen w-full flex items-center justify-center p-4 ${
+        isDark ? "bg-slate-950 text-slate-100" : "bg-slate-100 text-slate-800"
+      }`}
+    >
+      <form
+        onSubmit={handleSubmit}
+        className={`w-full max-w-md rounded-2xl border p-6 space-y-4 shadow-2xl ${cardCls}`}
+      >
+        <div className="flex items-center gap-3">
+          {logoElement}
+          <div className="min-w-0">
+            <h1 className="text-base font-extrabold truncate">{siteName}</h1>
+            <p className="text-xs font-mono text-cyan-400 truncate">
+              {siteSubtitle} • {warehouseName}
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 flex items-start gap-2.5 text-xs">
+          <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="leading-relaxed text-slate-300">
+            <strong>Restricted Login:</strong> Akses menu dibatasi hanya untuk{" "}
+            <strong>Admin</strong> dan pengguna dengan{" "}
+            <strong>email terdaftar</strong> yang telah diizinkan Admin.
+          </p>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold mb-1">
+            Email Terdaftar / Email Admin
+          </label>
+          <div className="relative">
+            <input
+              type="email"
+              required
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@perusahaan.com"
+              className={`w-full pl-9 pr-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
+            />
+            <Mail className="w-4 h-4 text-cyan-400 absolute left-3 top-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold mb-1">Kata Sandi</label>
+          <div className="relative">
+            <input
+              type={showPass ? "text" : "password"}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Masukkan kata sandi"
+              className={`w-full pl-9 pr-9 py-2 rounded-xl border text-xs ${inputCls}`}
+            />
+            <Lock className="w-4 h-4 text-cyan-400 absolute left-3 top-2.5" />
+            <button
+              type="button"
+              onClick={() => setShowPass((v) => !v)}
+              className="text-slate-400 hover:text-white absolute right-2.5 top-2.5"
+            >
+              {showPass ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {errorMsg && (
+          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300 font-semibold">
+            {errorMsg}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className={`w-full py-2.5 rounded-xl text-xs transition ${primaryBtnClass}`}
+        >
+          {submitting ? "Memverifikasi..." : "Verifikasi & Masuk Sistem"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+// ============================================================================
+// 6. KOMPONEN UTAMA APLIKASI (APP)
 // ============================================================================
 export default function App() {
   const defaultMonth = useMemo(() => getCurrentMonthStr(), []);
   const defaultToday = useMemo(() => getTodayStr(), []);
 
-  // Peran Sesi: 'guest' (Tamu - lihat stok & laporan) | 'admin' (Penuh)
+  // Gerbang autentikasi awal (Restricted Login Gate)
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    try {
+      return sessionStorage.getItem(STORAGE_KEYS.AUTH_FLAG) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [currentUserEmail, setCurrentUserEmail] = useState(() => {
+    try {
+      return sessionStorage.getItem(STORAGE_KEYS.AUTH_EMAIL) || "";
+    } catch {
+      return "";
+    }
+  });
+
+  // Peran Sesi: 'guest' (Staff/Terbatas) | 'admin' (Penuh)
   const [role, setRole] = useState(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEYS.ROLE);
@@ -2245,13 +1420,29 @@ export default function App() {
   });
   const isAdmin = role === "admin";
 
-  // Konfigurasi & Kredensial Admin (bisa diubah dari tab Pengaturan Admin)
+  // Konfigurasi & Kredensial Admin
   const [settings, setSettings] = useState(() => ({
     ...APP_DEFAULTS,
     adminEmail: ADMIN_CREDENTIALS.email,
     adminPassword: ADMIN_CREDENTIALS.password,
     ...safeReadStorage(STORAGE_KEYS.SETTINGS, () => ({})),
   }));
+
+  // Daftar email terdaftar yang diizinkan Admin
+  const [allowedUsers, setAllowedUsers] = useState(() =>
+    safeReadStorage(STORAGE_KEYS.ALLOWED_USERS, () =>
+      createDefaultAllowedUsers(
+        ADMIN_CREDENTIALS.email,
+        ADMIN_CREDENTIALS.password,
+      ),
+    ),
+  );
+  const [newAllowedEmail, setNewAllowedEmail] = useState("");
+  const [newAllowedName, setNewAllowedName] = useState("");
+  const [newAllowedPassword, setNewAllowedPassword] = useState("");
+  const [newAllowedRole, setNewAllowedRole] = useState("staff");
+  const [editingWhitelistEmail, setEditingWhitelistEmail] = useState(null);
+  const [editingWhitelistPassword, setEditingWhitelistPassword] = useState("");
 
   // Data Master Barang & Riwayat Transaksi
   const [spareparts, setSpareparts] = useState(() =>
@@ -2297,7 +1488,7 @@ export default function App() {
 
   // Koneksi Firebase Realtime
   const [fbJsonText, setFbJsonText] = useState(resolveInitialFirebaseJson);
-  const [cloudStatus, setCloudStatus] = useState("disconnected"); // 'disconnected' | 'connecting' | 'connected' | 'error'
+  const [cloudStatus, setCloudStatus] = useState("disconnected");
   const [cloudUserUid, setCloudUserUid] = useState("");
   const cloudDbRef = useRef(null);
   const cloudNamespaceRef = useRef(FIRESTORE_NAMESPACE);
@@ -2329,7 +1520,7 @@ export default function App() {
   const [showLoginPass, setShowLoginPass] = useState(false);
 
   // Modal Konfirmasi Reset + Sandi Admin
-  const [resetModal, setResetModal] = useState(null); // { mode: 'zero' | 'wipe', password: '', error: '' }
+  const [resetModal, setResetModal] = useState(null);
 
   // Modal Tambah/Edit Barang Satuan
   const [spModalOpen, setSpModalOpen] = useState(false);
@@ -2369,7 +1560,7 @@ export default function App() {
   const currentLangObj =
     SUPPORTED_LANGUAGES.find((l) => l.code === settings.language) ||
     SUPPORTED_LANGUAGES[0];
-  const tr = UI_TRANSLATIONS[currentLangObj.code] || UI_TRANSLATIONS.id;
+  const tr = getLocalizedTr(currentLangObj.code);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -2402,6 +1593,10 @@ export default function App() {
   }, [settings]);
 
   useEffect(() => {
+    safeWriteStorage(STORAGE_KEYS.ALLOWED_USERS, allowedUsers);
+  }, [allowedUsers]);
+
+  useEffect(() => {
     safeWriteStorage(STORAGE_KEYS.SPAREPARTS, spareparts);
     if (!txSparepartId && spareparts.length > 0) {
       setTxSparepartId(spareparts[0].id);
@@ -2426,7 +1621,7 @@ export default function App() {
   }, [bulkRows]);
 
   // ==========================================================================
-  // 6. KONEKSI & SINKRONISASI FIREBASE FIRESTORE
+  // 7. KONEKSI & SINKRONISASI FIREBASE FIRESTORE
   // ==========================================================================
   const handleFirestoreError = (err) => {
     if (err && err.code === "permission-denied") {
@@ -2560,6 +1755,31 @@ export default function App() {
     }
   };
 
+  const upsertAllowedUsersCloud = async (usersList) => {
+    if (cloudStatus !== "connected" || !cloudDbRef.current) return;
+    try {
+      await setDoc(
+        doc(
+          cloudDbRef.current,
+          "artifacts",
+          cloudNamespaceRef.current,
+          "public",
+          "data",
+          "system_config",
+          "access_control",
+        ),
+        {
+          allowedUsers: usersList,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
+    } catch (err) {
+      if (!handleFirestoreError(err))
+        console.warn("Cloud access control upsert warning:", err);
+    }
+  };
+
   const clearCloudCollection = async (colName, items) => {
     if (
       cloudStatus !== "connected" ||
@@ -2688,6 +1908,15 @@ export default function App() {
       "system_config",
       "main",
     );
+    const accessDoc = doc(
+      dbInstance,
+      "artifacts",
+      ns,
+      "public",
+      "data",
+      "system_config",
+      "access_control",
+    );
 
     const unsubSp = onSnapshot(
       spCol,
@@ -2738,6 +1967,20 @@ export default function App() {
       (err) => handleFirestoreError(err),
     );
 
+    const unsubAccess = onSnapshot(
+      accessDoc,
+      (snap) => {
+        if (snap.exists()) {
+          const remoteUsers = snap.data()?.allowedUsers;
+          if (Array.isArray(remoteUsers) && remoteUsers.length > 0) {
+            setAllowedUsers(remoteUsers);
+            safeWriteStorage(STORAGE_KEYS.ALLOWED_USERS, remoteUsers);
+          }
+        }
+      },
+      (err) => handleFirestoreError(err),
+    );
+
     return () => {
       try {
         unsubSp();
@@ -2747,6 +1990,9 @@ export default function App() {
       } catch {}
       try {
         unsubCfg();
+      } catch {}
+      try {
+        unsubAccess();
       } catch {}
     };
   }, [cloudStatus]);
@@ -2811,6 +2057,7 @@ export default function App() {
       return;
     }
     await upsertSettingsCloud(settings);
+    await upsertAllowedUsersCloud(allowedUsers);
     for (const sp of spareparts) {
       await upsertSparepartCloud(sp);
     }
@@ -2821,8 +2068,189 @@ export default function App() {
   };
 
   // ==========================================================================
-  // 7. LOGIN ADMIN, LOGOUT TAMU & RESET BERSANDI ADMIN
+  // 8. VERIFIKASI LOGIN RESTRICTED, WHITELIST EMAIL & RESET BERSANDI ADMIN
   // ==========================================================================
+  const handleRestrictedGateVerify = ({ email, password }) => {
+    const cleanEmail = String(email || "")
+      .trim()
+      .toLowerCase();
+    const rawPassword = String(password || "");
+    const expectedAdminEmail = String(
+      settings.adminEmail || ADMIN_CREDENTIALS.email,
+    )
+      .trim()
+      .toLowerCase();
+    const expectedAdminPass = String(
+      settings.adminPassword || ADMIN_CREDENTIALS.password,
+    );
+
+    if (!cleanEmail || !rawPassword) {
+      return {
+        ok: false,
+        message: "Email dan kata sandi wajib diisi.",
+      };
+    }
+
+    // 1. Verifikasi ketat Email & Kata Sandi Admin utama
+    if (cleanEmail === expectedAdminEmail) {
+      if (rawPassword !== expectedAdminPass) {
+        return {
+          ok: false,
+          message: "Kata sandi Admin salah.",
+        };
+      }
+      setRole("admin");
+      setIsAuthenticated(true);
+      setCurrentUserEmail(cleanEmail);
+      try {
+        sessionStorage.setItem(STORAGE_KEYS.ROLE, "admin");
+        sessionStorage.setItem(STORAGE_KEYS.AUTH_FLAG, "true");
+        sessionStorage.setItem(STORAGE_KEYS.AUTH_EMAIL, cleanEmail);
+      } catch {}
+      pushToast("Login Admin berhasil.", "success");
+      return { ok: true };
+    }
+
+    // 2. Cek apakah email sudah didaftarkan & aktif oleh Admin
+    const registeredUser = allowedUsers.find(
+      (u) =>
+        String(u.email || "")
+          .trim()
+          .toLowerCase() === cleanEmail && u.active !== false,
+    );
+
+    if (!registeredUser) {
+      return {
+        ok: false,
+        message: "Email belum terdaftar atau status akses masih nonaktif.",
+      };
+    }
+
+    // 3. Wajib cocok dengan kata sandi khusus email tersebut (tidak boleh password bebas)
+    const userExpectedPassword = String(registeredUser.password || "");
+    if (!userExpectedPassword) {
+      return {
+        ok: false,
+        message:
+          "Kata sandi untuk email ini belum diatur oleh Admin. Hubungi Admin.",
+      };
+    }
+
+    if (rawPassword !== userExpectedPassword) {
+      return {
+        ok: false,
+        message: "Kata sandi salah untuk email ini.",
+      };
+    }
+
+    const grantedRole = registeredUser.role === "admin" ? "admin" : "user";
+    setRole(grantedRole);
+    setIsAuthenticated(true);
+    setCurrentUserEmail(cleanEmail);
+    try {
+      sessionStorage.setItem(STORAGE_KEYS.ROLE, grantedRole);
+      sessionStorage.setItem(STORAGE_KEYS.AUTH_FLAG, "true");
+      sessionStorage.setItem(STORAGE_KEYS.AUTH_EMAIL, cleanEmail);
+    } catch {}
+    pushToast(`Login berhasil sebagai ${cleanEmail}.`, "success");
+    return { ok: true };
+  };
+
+  const handleAddAllowedEmail = async (e) => {
+    e.preventDefault();
+    if (!requireAdmin("Daftarkan Email Akses")) return;
+    const cleanEmail = String(newAllowedEmail || "")
+      .trim()
+      .toLowerCase();
+    const cleanPassword = String(newAllowedPassword || "").trim();
+    if (!cleanEmail) return;
+    if (cleanPassword.length < 4) {
+      pushToast(
+        "Kata sandi untuk email yang didaftarkan minimal 4 karakter.",
+        "warning",
+      );
+      return;
+    }
+
+    const entry = {
+      email: cleanEmail,
+      password: cleanPassword,
+      name: String(newAllowedName || "").trim() || cleanEmail.split("@")[0],
+      role: newAllowedRole === "admin" ? "admin" : "user",
+      active: true,
+    };
+
+    const idx = allowedUsers.findIndex(
+      (u) =>
+        String(u.email || "")
+          .trim()
+          .toLowerCase() === cleanEmail,
+    );
+    const nextList =
+      idx >= 0
+        ? allowedUsers.map((u, i) => (i === idx ? entry : u))
+        : [...allowedUsers, entry];
+
+    setAllowedUsers(nextList);
+    setNewAllowedEmail("");
+    setNewAllowedName("");
+    setNewAllowedPassword("");
+    await upsertAllowedUsersCloud(nextList);
+    pushToast(
+      `Email ${cleanEmail} beserta kata sandinya berhasil disimpan.`,
+      "success",
+    );
+  };
+
+  const handleSaveWhitelistPassword = async (targetEmail) => {
+    if (!requireAdmin("Ubah Kata Sandi Email")) return;
+    const trimmedPass = String(editingWhitelistPassword || "").trim();
+    if (trimmedPass.length < 4) {
+      pushToast("Kata sandi baru minimal 4 karakter.", "warning");
+      return;
+    }
+
+    const adminEmail = String(settings.adminEmail || ADMIN_CREDENTIALS.email)
+      .trim()
+      .toLowerCase();
+    const nextList = allowedUsers.map((u) =>
+      u.email === targetEmail ? { ...u, password: trimmedPass } : u,
+    );
+    setAllowedUsers(nextList);
+    if (targetEmail.toLowerCase() === adminEmail) {
+      setSettings((prev) => ({ ...prev, adminPassword: trimmedPass }));
+    }
+    setEditingWhitelistEmail(null);
+    setEditingWhitelistPassword("");
+    await upsertAllowedUsersCloud(nextList);
+    pushToast(`Kata sandi untuk ${targetEmail} diperbarui.`, "success");
+  };
+
+  const handleToggleAllowedUser = async (targetEmail) => {
+    if (!requireAdmin("Ubah Status Email")) return;
+    const nextList = allowedUsers.map((u) =>
+      u.email === targetEmail ? { ...u, active: u.active === false } : u,
+    );
+    setAllowedUsers(nextList);
+    await upsertAllowedUsersCloud(nextList);
+    pushToast(`Status akses ${targetEmail} diperbarui.`, "info");
+  };
+
+  const handleRemoveAllowedUser = async (targetEmail) => {
+    if (!requireAdmin("Hapus Email Akses")) return;
+    const adminEmail = String(settings.adminEmail || ADMIN_CREDENTIALS.email)
+      .trim()
+      .toLowerCase();
+    if (targetEmail.toLowerCase() === adminEmail) {
+      pushToast("Email Admin utama tidak dapat dihapus.", "warning");
+      return;
+    }
+    const nextList = allowedUsers.filter((u) => u.email !== targetEmail);
+    setAllowedUsers(nextList);
+    await upsertAllowedUsersCloud(nextList);
+    pushToast(`Email ${targetEmail} dihapus dari daftar akses.`, "success");
+  };
+
   const handleAdminLoginSubmit = (e) => {
     e.preventDefault();
     const expectedEmail = String(settings.adminEmail || ADMIN_CREDENTIALS.email)
@@ -2837,8 +2265,12 @@ export default function App() {
       loginPassInput === expectedPass
     ) {
       setRole("admin");
+      setIsAuthenticated(true);
+      setCurrentUserEmail(expectedEmail);
       try {
         sessionStorage.setItem(STORAGE_KEYS.ROLE, "admin");
+        sessionStorage.setItem(STORAGE_KEYS.AUTH_FLAG, "true");
+        sessionStorage.setItem(STORAGE_KEYS.AUTH_EMAIL, expectedEmail);
       } catch {}
       setLoginPassInput("");
       setLoginModalOpen(false);
@@ -2853,7 +2285,17 @@ export default function App() {
     try {
       sessionStorage.setItem(STORAGE_KEYS.ROLE, "guest");
     } catch {}
-    pushToast("Beralih ke mode Tamu (hanya lihat stok & laporan).", "info");
+    pushToast("Beralih ke mode User (hanya lihat stok & laporan).", "info");
+  };
+
+  const handleLockSession = () => {
+    setIsAuthenticated(false);
+    setRole("guest");
+    setMobileMenuOpen(false);
+    try {
+      sessionStorage.removeItem(STORAGE_KEYS.AUTH_FLAG);
+      sessionStorage.removeItem(STORAGE_KEYS.ROLE);
+    } catch {}
   };
 
   const openResetModal = (mode) => {
@@ -2909,7 +2351,7 @@ export default function App() {
   };
 
   // ==========================================================================
-  // 8. STATISTIK DASHBOARD
+  // 9. STATISTIK DASHBOARD
   // ==========================================================================
   const dashboardStats = useMemo(() => {
     const totalItems = spareparts.length;
@@ -2919,11 +2361,6 @@ export default function App() {
     );
     const totalCurrent = spareparts.reduce(
       (sum, i) => sum + (Number(i.currentStock) || 0),
-      0,
-    );
-    const totalAssetValue = spareparts.reduce(
-      (sum, i) =>
-        sum + (Number(i.currentStock) || 0) * (Number(i.unitPrice) || 0),
       0,
     );
     const activeItems = spareparts.filter(
@@ -2945,9 +2382,6 @@ export default function App() {
     const outQty = monthTx
       .filter((t) => t.type === "OUT")
       .reduce((s, t) => s + (Number(t.qty) || 0), 0);
-    const outValue = monthTx
-      .filter((t) => t.type === "OUT")
-      .reduce((s, t) => s + (Number(t.totalValue) || 0), 0);
 
     const categoryStats = CATEGORIES.map((cat) => {
       const group = spareparts.filter((i) => i.category === cat);
@@ -2965,20 +2399,18 @@ export default function App() {
       totalItems,
       totalInitial,
       totalCurrent,
-      totalAssetValue,
       activeItems,
       zeroItems,
       lowStockItems,
       monthTx,
       inQty,
       outQty,
-      outValue,
       categoryStats,
     };
   }, [spareparts, transactions, selectedMonth]);
 
   // ==========================================================================
-  // 9. AKSI OPERASIONAL (QUICK SCAN, MASTER CRUD, BULK, EXCEL, OPNAME, WA/EMAIL)
+  // 10. AKSI OPERASIONAL (QUICK SCAN, MASTER CRUD, BULK, EXCEL, OPNAME, WA/EMAIL)
   // ==========================================================================
   const handleQuickScanSubmit = async (e) => {
     e.preventDefault();
@@ -3030,7 +2462,7 @@ export default function App() {
           : "Preventive Maintenance (PM)",
       woRef: "QUICK-SCAN",
       notes: `Quick ${quickMode}`,
-      recordedBy: settings.adminEmail,
+      recordedBy: currentUserEmail || settings.adminEmail,
     };
 
     const updatedSp = spareparts.map((item) =>
@@ -3528,7 +2960,7 @@ export default function App() {
             pickRowValue(row, ["Keterangan", "Notes"]) ||
               "Import mutasi massal",
           ).trim(),
-          recordedBy: settings.adminEmail,
+          recordedBy: currentUserEmail || settings.adminEmail,
         });
       });
 
@@ -3599,7 +3031,7 @@ export default function App() {
       maintenanceType: txMaintType,
       woRef: txWoRef.trim(),
       notes: txNotes.trim(),
-      recordedBy: settings.adminEmail,
+      recordedBy: currentUserEmail || settings.adminEmail,
     };
 
     setSpareparts((prev) =>
@@ -3656,7 +3088,7 @@ export default function App() {
       maintenanceType: `Stok Opname (${selectedMonth})`,
       woRef: `OPN-${selectedMonth}`,
       notes: note || `Selisih ${diff > 0 ? "+" + diff : diff}`,
-      recordedBy: settings.adminEmail,
+      recordedBy: currentUserEmail || settings.adminEmail,
     }));
 
     const mapPhys = {};
@@ -3717,7 +3149,24 @@ export default function App() {
     setSettings(nextSettings);
     setNewAdminPass("");
     setConfirmAdminPass("");
+    const adminMailNorm = String(nextSettings.adminEmail || "")
+      .trim()
+      .toLowerCase();
+    const updatedWhitelist = allowedUsers.map((u) =>
+      String(u.email || "")
+        .trim()
+        .toLowerCase() === adminMailNorm
+        ? {
+            ...u,
+            password: nextSettings.adminPassword,
+            role: "admin",
+            active: true,
+          }
+        : u,
+    );
+    setAllowedUsers(updatedWhitelist);
     await upsertSettingsCloud(nextSettings);
+    await upsertAllowedUsersCloud(updatedWhitelist);
     pushToast(
       "Pengaturan tampilan, simbol & sandi Admin berhasil disimpan.",
       "success",
@@ -3769,8 +3218,14 @@ export default function App() {
   };
 
   // ==========================================================================
-  // 10. RENDER UI
+  // 11. RENDER LOGO & GERBANG LOGIN AWAL
   // ==========================================================================
+  useEffect(() => {
+    if (!isAdmin && !["dashboard", "history"].includes(activeTab)) {
+      setActiveTab("dashboard");
+    }
+  }, [isAdmin, activeTab]);
+
   const renderLogo = () => {
     if (settings.logoUrl && settings.logoUrl.trim()) {
       return (
@@ -3808,6 +3263,21 @@ export default function App() {
     );
   };
 
+  if (!isAuthenticated) {
+    return (
+      <RestrictedLoginGate
+        siteName={settings.siteName}
+        siteSubtitle={settings.siteSubtitle}
+        warehouseName={settings.warehouseName}
+        isDark={isDark}
+        primaryBtnClass={theme.primaryBtn}
+        logoElement={renderLogo()}
+        defaultEmail={currentUserEmail || settings.adminEmail}
+        onVerifyLogin={handleRestrictedGateVerify}
+      />
+    );
+  }
+
   const radiusCls = settings.cardRadius || "rounded-2xl";
   const surfaceCard =
     `${radiusCls} ` +
@@ -3820,43 +3290,54 @@ export default function App() {
     : "bg-slate-50 border-slate-300 text-slate-800 placeholder-slate-400";
 
   const nl = settings.navLabels || APP_DEFAULTS.navLabels;
-  const navItems = [
+  const USER_ALLOWED_TABS = ["dashboard", "history"];
+  const allNavItems = [
     {
       id: "dashboard",
       label: tr.nav?.dashboard || nl.dashboard || "Dashboard IN / OUT",
       icon: LayoutDashboard,
+      adminOnly: false,
     },
     {
       id: "master",
       label: tr.nav?.master || nl.master || "Master & Stok Awal",
       icon: PackagePlus,
+      adminOnly: true,
     },
     {
       id: "bulk",
       label: tr.nav?.bulk || nl.bulk || "Tambah & Import Massal",
       icon: FileUp,
+      adminOnly: true,
     },
     {
       id: "mutations",
       label: tr.nav?.mutations || nl.mutations || "Mutasi IN / OUT",
       icon: ArrowLeftRight,
+      adminOnly: true,
     },
     {
       id: "opname",
       label: tr.nav?.opname || nl.opname || "Stok Opname",
       icon: ClipboardCheck,
+      adminOnly: true,
     },
     {
       id: "history",
       label: tr.nav?.history || nl.history || "Riwayat & Laporan",
       icon: History,
+      adminOnly: false,
     },
     {
       id: "settings",
       label: tr.nav?.settings || nl.settings || "Pengaturan Admin",
       icon: Settings,
+      adminOnly: true,
     },
   ];
+  const navItems = isAdmin
+    ? allNavItems
+    : allNavItems.filter((item) => !item.adminOnly);
 
   return (
     <div
@@ -3933,9 +3414,11 @@ export default function App() {
           </div>
 
           <div className="px-4 pt-3 pb-1 flex items-center justify-between text-[10px] font-mono uppercase text-slate-400">
-            <span>{settings.warehouseName}</span>
+            <span className="truncate">
+              {currentUserEmail || settings.warehouseName}
+            </span>
             <span
-              className={`px-2 py-0.5 rounded border ${isAdmin ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35" : "bg-slate-800 text-slate-300 border-slate-700"}`}
+              className={`px-2 py-0.5 rounded border shrink-0 ml-1 ${isAdmin ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35" : "bg-slate-800 text-slate-300 border-slate-700"}`}
             >
               {isAdmin ? tr.adminBadge : tr.guestBadge}
             </span>
@@ -3969,9 +3452,9 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Sidebar Footer: Firebase Status + Role Login */}
+        {/* Sidebar Footer: Firebase Status + Role Login + Lock */}
         <div
-          className={`p-3.5 border-t ${isDark ? "border-slate-800" : "border-slate-200"} space-y-2.5`}
+          className={`p-3.5 border-t ${isDark ? "border-slate-800" : "border-slate-200"} space-y-2`}
         >
           <div
             className={`flex items-center justify-between text-[11px] font-mono px-3 py-2 rounded-xl border ${
@@ -4014,6 +3497,15 @@ export default function App() {
               <span>{tr.loginAdmin}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={handleLockSession}
+            className="w-full py-2 px-3 rounded-xl text-xs font-semibold border border-rose-500/35 hover:bg-rose-500/10 text-rose-300 flex items-center justify-center gap-1.5 transition"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>{tr.lockSession}</span>
+          </button>
         </div>
       </aside>
 
@@ -4115,7 +3607,8 @@ export default function App() {
           </div>
         </header>
 
-        {/* Quick Scan Bar */}
+        {/* Quick Scan Bar (Khusus Admin) */}
+        {isAdmin && (
         <div className="px-4 sm:px-6 pt-4 max-w-[1500px] w-full mx-auto">
           <form
             onSubmit={handleQuickScanSubmit}
@@ -4157,6 +3650,7 @@ export default function App() {
             </div>
           </form>
         </div>
+        )}
 
         <main className="p-4 sm:p-6 space-y-5 max-w-[1500px] w-full mx-auto">
           {/* TAB: DASHBOARD */}
@@ -4293,22 +3787,28 @@ export default function App() {
                       {tr.reportSummaryDesc}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openResetModal("zero")}
-                      className="px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
-                    >
-                      {tr.resetZeroBtn}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openResetModal("wipe")}
-                      className="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-500/40 text-rose-300 hover:bg-rose-500/10"
-                    >
-                      {tr.resetWipeBtn}
-                    </button>
-                  </div>
+                  {isAdmin ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openResetModal("zero")}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
+                      >
+                        {tr.resetZeroBtn}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openResetModal("wipe")}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-500/40 text-rose-300 hover:bg-rose-500/10"
+                      >
+                        {tr.resetWipeBtn}
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">
+                      Mode User: Lihat Stok &amp; Laporan Saja
+                    </span>
+                  )}
                 </div>
 
                 <div className="overflow-x-auto">
@@ -4352,6 +3852,83 @@ export default function App() {
                   </table>
                 </div>
               </div>
+
+              {!isAdmin && (
+                <div className={`rounded-2xl p-5 border ${surfaceCard} space-y-3`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-extrabold">Daftar Stok Sparepart (Mode Lihat Saja)</h2>
+                      <p className="text-xs text-slate-400">
+                        Menampilkan {filteredSpareparts.length} dari {spareparts.length} item stok aktif.
+                      </p>
+                    </div>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={tr.searchPlaceholder}
+                      className={`w-full sm:w-64 px-3 py-1.5 rounded-xl border text-xs ${inputCls}`}
+                    />
+                  </div>
+                  <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead
+                        className={`sticky top-0 ${isDark ? "bg-slate-950 text-slate-300" : "bg-slate-100 text-slate-700"} font-mono uppercase`}
+                      >
+                        <tr>
+                          <th className="py-2 px-3">{tr.colPartCode}</th>
+                          <th className="py-2 px-3">{tr.colPartName}</th>
+                          <th className="py-2 px-3">{tr.colCategory}</th>
+                          <th className="py-2 px-3">{tr.colLocation}</th>
+                          <th className="py-2 px-3 text-right">{tr.colCurrentStock}</th>
+                          <th className="py-2 px-3 text-right">{tr.colRop}</th>
+                        </tr>
+                      </thead>
+                      <tbody
+                        className={`divide-y ${isDark ? "divide-slate-800" : "divide-slate-100"}`}
+                      >
+                        {filteredSpareparts.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="py-6 text-center text-slate-400">
+                              {tr.emptyMasterMsg}
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredSpareparts.map((item) => {
+                            const cur = Number(item.currentStock) || 0;
+                            const min = Number(item.minStock) || 0;
+                            const isLow = cur <= min;
+                            return (
+                              <tr key={item.id}>
+                                <td className="py-2 px-3 font-mono font-bold text-cyan-400 whitespace-nowrap">
+                                  {item.code}
+                                </td>
+                                <td className="py-2 px-3 font-medium">{item.name}</td>
+                                <td className="py-2 px-3 text-slate-400 whitespace-nowrap">
+                                  {item.category}
+                                </td>
+                                <td className="py-2 px-3 font-mono text-slate-400 whitespace-nowrap">
+                                  {item.location}
+                                </td>
+                                <td
+                                  className={`py-2 px-3 text-right font-mono font-bold whitespace-nowrap ${
+                                    isLow ? "text-amber-400" : "text-emerald-400"
+                                  }`}
+                                >
+                                  {cur.toLocaleString("id-ID")} {item.unit}
+                                </td>
+                                <td className="py-2 px-3 text-right font-mono text-slate-400">
+                                  {min}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -5277,449 +4854,643 @@ export default function App() {
             </div>
           )}
 
-          {/* TAB: PENGATURAN ADMIN & FIREBASE */}
+          {/* TAB: PENGATURAN ADMIN, WHITELIST EMAIL & FIREBASE */}
           {activeTab === "settings" && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <form
-                onSubmit={handleSaveAdminSettings}
-                className={`p-5 border ${surfaceCard} space-y-4`}
-              >
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-extrabold">{tr.settingsTitle}</h2>
-                  <span
-                    className={`text-[11px] font-mono ${isAdmin ? "text-emerald-400" : "text-amber-400"}`}
-                  >
-                    {isAdmin ? tr.adminActiveBadge : tr.lockedBadge}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.siteNameLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={settingsDraft.siteName}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          siteName: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.subtitleLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={settingsDraft.siteSubtitle}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          siteSubtitle: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.warehouseNameLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={settingsDraft.warehouseName}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          warehouseName: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.logoPresetLabel}
-                    </label>
-                    <select
-                      value={settingsDraft.logoPreset}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          logoPreset: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    >
-                      {LOGO_PRESETS.map((lp) => (
-                        <option key={lp.id} value={lp.id}>
-                          {lp.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.logoSymbolLabel}
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={4}
-                      value={settingsDraft.logoSymbol || ""}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          logoSymbol: e.target.value,
-                        }))
-                      }
-                      placeholder="MS"
-                      className={`w-full px-3 py-2 rounded-xl border text-xs text-center font-bold ${inputCls}`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold mb-1">
-                    {tr.logoUrlLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.logoUrl}
-                    onChange={(e) =>
-                      setSettingsDraft((p) => ({
-                        ...p,
-                        logoUrl: e.target.value,
-                      }))
-                    }
-                    placeholder="https://example.com/logo.png"
-                    className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.languageLabel}
-                    </label>
-                    <select
-                      value={settingsDraft.language || "id"}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          language: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    >
-                      {SUPPORTED_LANGUAGES.map((lang) => (
-                        <option key={lang.code} value={lang.code}>
-                          {lang.flag} {lang.nativeName}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.accentColorLabel}
-                    </label>
-                    <select
-                      value={settingsDraft.accentColor}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          accentColor: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    >
-                      {Object.entries(ACCENT_THEMES).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.displayModeLabel}
-                    </label>
-                    <select
-                      value={settingsDraft.darkMode ? "dark" : "light"}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          darkMode: e.target.value === "dark",
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    >
-                      <option value="dark">{tr.darkModeOption}</option>
-                      <option value="light">{tr.lightModeOption}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.colRop}
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={settingsDraft.defaultRop}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          defaultRop: Number(e.target.value) || 0,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
-                    />
-                  </div>
-                </div>
-
-                <div className="border-t border-slate-800 pt-3 space-y-2">
-                  <div className="text-xs font-bold text-cyan-400">
-                    {tr.customNavTitle}
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {Object.entries(APP_DEFAULTS.navLabels).map(
-                      ([navKey, defVal]) => (
-                        <input
-                          key={navKey}
-                          type="text"
-                          value={settingsDraft.navLabels?.[navKey] ?? defVal}
-                          onChange={(e) =>
-                            setSettingsDraft((p) => ({
-                              ...p,
-                              navLabels: {
-                                ...(p.navLabels || APP_DEFAULTS.navLabels),
-                                [navKey]: e.target.value,
-                              },
-                            }))
-                          }
-                          className={`px-2.5 py-1.5 rounded-lg border text-xs ${inputCls}`}
-                        />
-                      ),
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.signerPrepLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={settingsDraft.signerPrepared}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          signerPrepared: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.signerAppLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={settingsDraft.signerApproved}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          signerApproved: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.waReportLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={settingsDraft.whatsapp || ""}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          whatsapp: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 pt-3">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.adminEmailLabel}
-                    </label>
-                    <input
-                      type="email"
-                      value={settingsDraft.adminEmail}
-                      onChange={(e) =>
-                        setSettingsDraft((p) => ({
-                          ...p,
-                          adminEmail: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.newPassLabel}
-                    </label>
-                    <input
-                      type="password"
-                      value={newAdminPass}
-                      onChange={(e) => setNewAdminPass(e.target.value)}
-                      placeholder={tr.newPassLabel}
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">
-                      {tr.confirmPassLabel}
-                    </label>
-                    <input
-                      type="password"
-                      value={confirmAdminPass}
-                      onChange={(e) => setConfirmAdminPass(e.target.value)}
-                      placeholder={tr.confirmPassLabel}
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
-                    />
-                  </div>
-                </div>
-
-                <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(settingsDraft.compactTable)}
-                    onChange={(e) =>
-                      setSettingsDraft((p) => ({
-                        ...p,
-                        compactTable: e.target.checked,
-                      }))
-                    }
-                  />
-                  <span>{tr.compactTableLabel}</span>
-                </label>
-
-                <div>
-                  <button
-                    type="submit"
-                    className={`px-4 py-2.5 rounded-xl text-xs ${theme.primaryBtn}`}
-                  >
-                    {tr.saveSettingsBtn}
-                  </button>
-                </div>
-              </form>
-
-              <div className="space-y-5">
-                {/* Firebase Connection Box */}
-                <div
-                  className={`rounded-2xl p-5 border ${surfaceCard} space-y-3`}
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <form
+                  onSubmit={handleSaveAdminSettings}
+                  className={`p-5 border ${surfaceCard} space-y-4`}
                 >
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-extrabold">
-                      {tr.firebaseTitle}
+                      {tr.settingsTitle}
                     </h2>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${cloudStatus === "connected" ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}
+                      className={`text-[11px] font-mono ${isAdmin ? "text-emerald-400" : "text-amber-400"}`}
                     >
-                      {cloudStatus}
+                      {isAdmin ? tr.adminActiveBadge : tr.lockedBadge}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400">
-                    {tr.firebaseDescPrefix}{" "}
-                    <code className="text-cyan-400">
-                      FIREBASE_PROJECT_CONFIG
-                    </code>{" "}
-                    {tr.firebaseDescSuffix}{" "}
-                    <code className="text-cyan-400">src/App.jsx</code>.
-                  </p>
-                  <textarea
-                    rows={5}
-                    value={fbJsonText}
-                    onChange={(e) => setFbJsonText(e.target.value)}
-                    className={`w-full p-3 rounded-xl border text-xs font-mono ${inputCls}`}
-                  />
-                  {cloudUserUid && (
-                    <p className="text-[11px] font-mono text-emerald-400 truncate">
-                      UID: {cloudUserUid}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!requireAdmin("Hubungkan Firebase")) return;
-                        try {
-                          localStorage.setItem(
-                            STORAGE_KEYS.FB_CONFIG,
-                            fbJsonText.trim(),
-                          );
-                        } catch {}
-                        void connectFirebaseFromJson(fbJsonText, false);
-                      }}
-                      className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 ${theme.primaryBtn}`}
-                    >
-                      <Cloud className="w-3.5 h-3.5" />
-                      <span>{tr.connectFirebaseBtn}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={syncAllToCloudNow}
-                      className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>{tr.syncNowBtn}</span>
-                    </button>
-                  </div>
-                </div>
 
-                {/* Reset Panel */}
-                <div
-                  className={`rounded-2xl p-5 border ${surfaceCard} space-y-3`}
-                >
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-amber-400" />
-                    <h2 className="text-sm font-extrabold">
-                      {tr.resetSectionTitle}
-                    </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.siteNameLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsDraft.siteName}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            siteName: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.subtitleLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsDraft.siteSubtitle}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            siteSubtitle: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-400">
-                    {tr.resetSectionDesc}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.warehouseNameLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsDraft.warehouseName}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            warehouseName: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.logoPresetLabel}
+                      </label>
+                      <select
+                        value={settingsDraft.logoPreset}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            logoPreset: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      >
+                        {LOGO_PRESETS.map((lp) => (
+                          <option key={lp.id} value={lp.id}>
+                            {lp.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.logoSymbolLabel}
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={4}
+                        value={settingsDraft.logoSymbol || ""}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            logoSymbol: e.target.value,
+                          }))
+                        }
+                        placeholder="MS"
+                        className={`w-full px-3 py-2 rounded-xl border text-xs text-center font-bold ${inputCls}`}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">
+                      {tr.logoUrlLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.logoUrl}
+                      onChange={(e) =>
+                        setSettingsDraft((p) => ({
+                          ...p,
+                          logoUrl: e.target.value,
+                        }))
+                      }
+                      placeholder="https://example.com/logo.png"
+                      className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.languageLabel}
+                      </label>
+                      <select
+                        value={settingsDraft.language || "id"}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            language: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      >
+                        {SUPPORTED_LANGUAGES.map((lang) => (
+                          <option key={lang.code} value={lang.code}>
+                            {lang.flag} {lang.nativeName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.accentColorLabel}
+                      </label>
+                      <select
+                        value={settingsDraft.accentColor}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            accentColor: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      >
+                        {Object.entries(ACCENT_THEMES).map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.displayModeLabel}
+                      </label>
+                      <select
+                        value={settingsDraft.darkMode ? "dark" : "light"}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            darkMode: e.target.value === "dark",
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      >
+                        <option value="dark">{tr.darkModeOption}</option>
+                        <option value="light">{tr.lightModeOption}</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.colRop}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={settingsDraft.defaultRop}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            defaultRop: Number(e.target.value) || 0,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="border-t border-slate-800 pt-3 space-y-2">
+                    <div className="text-xs font-bold text-cyan-400">
+                      {tr.customNavTitle}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {Object.entries(APP_DEFAULTS.navLabels).map(
+                        ([navKey, defVal]) => (
+                          <input
+                            key={navKey}
+                            type="text"
+                            value={settingsDraft.navLabels?.[navKey] ?? defVal}
+                            onChange={(e) =>
+                              setSettingsDraft((p) => ({
+                                ...p,
+                                navLabels: {
+                                  ...(p.navLabels || APP_DEFAULTS.navLabels),
+                                  [navKey]: e.target.value,
+                                },
+                              }))
+                            }
+                            className={`px-2.5 py-1.5 rounded-lg border text-xs ${inputCls}`}
+                          />
+                        ),
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.signerPrepLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsDraft.signerPrepared}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            signerPrepared: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.signerAppLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsDraft.signerApproved}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            signerApproved: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.waReportLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsDraft.whatsapp || ""}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            whatsapp: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 pt-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.adminEmailLabel}
+                      </label>
+                      <input
+                        type="email"
+                        value={settingsDraft.adminEmail}
+                        onChange={(e) =>
+                          setSettingsDraft((p) => ({
+                            ...p,
+                            adminEmail: e.target.value,
+                          }))
+                        }
+                        className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.newPassLabel}
+                      </label>
+                      <input
+                        type="password"
+                        value={newAdminPass}
+                        onChange={(e) => setNewAdminPass(e.target.value)}
+                        placeholder={tr.newPassLabel}
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">
+                        {tr.confirmPassLabel}
+                      </label>
+                      <input
+                        type="password"
+                        value={confirmAdminPass}
+                        onChange={(e) => setConfirmAdminPass(e.target.value)}
+                        placeholder={tr.confirmPassLabel}
+                        className={`w-full px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                    </div>
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settingsDraft.compactTable)}
+                      onChange={(e) =>
+                        setSettingsDraft((p) => ({
+                          ...p,
+                          compactTable: e.target.checked,
+                        }))
+                      }
+                    />
+                    <span>{tr.compactTableLabel}</span>
+                  </label>
+
+                  <div>
                     <button
-                      type="button"
-                      onClick={() => openResetModal("zero")}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
+                      type="submit"
+                      className={`px-4 py-2.5 rounded-xl text-xs ${theme.primaryBtn}`}
                     >
-                      {tr.resetZeroBtn}
+                      {tr.saveSettingsBtn}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => openResetModal("wipe")}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-500/40 text-rose-300 hover:bg-rose-500/10"
+                  </div>
+                </form>
+
+                <div className="space-y-5">
+                  {/* Daftar Email Diizinkan Admin */}
+                  <div
+                    className={`rounded-2xl p-5 border ${surfaceCard} space-y-3.5`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                        <span>{tr.whitelistTitle}</span>
+                      </h2>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {allowedUsers.length} email
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400">{tr.whitelistDesc}</p>
+
+                    <form
+                      onSubmit={handleAddAllowedEmail}
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-2"
                     >
-                      {tr.resetWipeBtn}
-                    </button>
+                      <input
+                        type="email"
+                        required
+                        value={newAllowedEmail}
+                        onChange={(e) => setNewAllowedEmail(e.target.value)}
+                        placeholder="user@perusahaan.com"
+                        className={`px-3 py-2 rounded-xl border text-xs font-mono ${inputCls}`}
+                      />
+                      <input
+                        type="password"
+                        required
+                        minLength={4}
+                        value={newAllowedPassword}
+                        onChange={(e) => setNewAllowedPassword(e.target.value)}
+                        placeholder="Password khusus email ini (min 4 karakter)"
+                        className={`px-3 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                      <input
+                        type="text"
+                        value={newAllowedName}
+                        onChange={(e) => setNewAllowedName(e.target.value)}
+                        placeholder="Nama / Unit"
+                        className={`px-2.5 py-2 rounded-xl border text-xs ${inputCls}`}
+                      />
+                      <div className="flex gap-2">
+                        <select
+                          value={newAllowedRole}
+                          onChange={(e) => setNewAllowedRole(e.target.value)}
+                          className={`px-2.5 py-2 rounded-xl border text-xs ${inputCls}`}
+                        >
+                          <option value="user">User (Lihat Saja)</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                        <button
+                          type="submit"
+                          className={`flex-1 px-3 py-2 rounded-xl text-xs flex items-center justify-center gap-1 ${theme.primaryBtn}`}
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          <span>Simpan Akses</span>
+                        </button>
+                      </div>
+                    </form>
+
+                    <div className="overflow-x-auto max-h-56 overflow-y-auto">
+                      <table className="w-full text-left border-collapse text-xs">
+                        <thead
+                          className={`sticky top-0 ${isDark ? "bg-slate-950 text-slate-300" : "bg-slate-100 text-slate-700"} font-mono uppercase`}
+                        >
+                          <tr>
+                            <th className="py-2 px-2.5">Email & Role</th>
+                            <th className="py-2 px-2.5">Password</th>
+                            <th className="py-2 px-2.5">Status</th>
+                            <th className="py-2 px-2.5 text-center">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody
+                          className={`divide-y ${isDark ? "divide-slate-800" : "divide-slate-100"}`}
+                        >
+                          {allowedUsers.map((u) => {
+                            const activeFlag = u.active !== false;
+                            const isEditingThis =
+                              editingWhitelistEmail === u.email;
+                            return (
+                              <tr key={u.email}>
+                                <td className="py-2 px-2.5">
+                                  <div className="font-mono text-cyan-400 font-semibold">
+                                    {u.email}
+                                  </div>
+                                  <div className="text-[10px] text-slate-400">
+                                    {u.name || "-"} •{" "}
+                                    <span className="uppercase">
+                                      {u.role || "staff"}
+                                    </span>
+                                  </div>
+                                </td>
+                                <td className="py-2 px-2.5 font-mono">
+                                  {isEditingThis ? (
+                                    <div className="flex items-center gap-1">
+                                      <input
+                                        type="password"
+                                        minLength={4}
+                                        value={editingWhitelistPassword}
+                                        onChange={(e) =>
+                                          setEditingWhitelistPassword(
+                                            e.target.value,
+                                          )
+                                        }
+                                        placeholder="Sandi baru"
+                                        className={`w-24 px-2 py-1 rounded border text-xs ${inputCls}`}
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleSaveWhitelistPassword(u.email)
+                                        }
+                                        className="px-2 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]"
+                                      >
+                                        OK
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingWhitelistEmail(null);
+                                          setEditingWhitelistPassword("");
+                                        }}
+                                        className="px-1.5 py-1 rounded bg-slate-700 text-slate-200 text-[10px]"
+                                      >
+                                        X
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <span className="text-slate-300">
+                                      {u.password
+                                        ? "•".repeat(
+                                            Math.min(
+                                              String(u.password).length,
+                                              8,
+                                            ),
+                                          )
+                                        : "Belum diset"}
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-2.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleToggleAllowedUser(u.email)
+                                    }
+                                    className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                                      activeFlag
+                                        ? "bg-emerald-500/15 text-emerald-300"
+                                        : "bg-slate-700/50 text-slate-400"
+                                    }`}
+                                  >
+                                    {activeFlag ? "AKTIF" : "NONAKTIF"}
+                                  </button>
+                                </td>
+                                <td className="py-2 px-2.5 text-center whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingWhitelistEmail(u.email);
+                                      setEditingWhitelistPassword(
+                                        u.password || "",
+                                      );
+                                    }}
+                                    className="p-1 rounded bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25 mr-1"
+                                    title="Ubah kata sandi email"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleRemoveAllowedUser(u.email)
+                                    }
+                                    className="p-1 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+                                    title="Hapus email"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Firebase Connection Box */}
+                  <div
+                    className={`rounded-2xl p-5 border ${surfaceCard} space-y-3`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold">
+                        {tr.firebaseTitle}
+                      </h2>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${cloudStatus === "connected" ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}`}
+                      >
+                        {cloudStatus}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400">
+                      {tr.firebaseDescPrefix}{" "}
+                      <code className="text-cyan-400">
+                        FIREBASE_PROJECT_CONFIG
+                      </code>{" "}
+                      {tr.firebaseDescSuffix}{" "}
+                      <code className="text-cyan-400">Appstok.jsx</code>.
+                    </p>
+                    <textarea
+                      rows={4}
+                      value={fbJsonText}
+                      onChange={(e) => setFbJsonText(e.target.value)}
+                      className={`w-full p-3 rounded-xl border text-xs font-mono ${inputCls}`}
+                    />
+                    {cloudUserUid && (
+                      <p className="text-[11px] font-mono text-emerald-400 truncate">
+                        UID: {cloudUserUid}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!requireAdmin("Hubungkan Firebase")) return;
+                          try {
+                            localStorage.setItem(
+                              STORAGE_KEYS.FB_CONFIG,
+                              fbJsonText.trim(),
+                            );
+                          } catch {}
+                          void connectFirebaseFromJson(fbJsonText, false);
+                        }}
+                        className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 ${theme.primaryBtn}`}
+                      >
+                        <Cloud className="w-3.5 h-3.5" />
+                        <span>{tr.connectFirebaseBtn}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={syncAllToCloudNow}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>{tr.syncNowBtn}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Reset Panel */}
+                  <div
+                    className={`rounded-2xl p-5 border ${surfaceCard} space-y-3`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-amber-400" />
+                      <h2 className="text-sm font-extrabold">
+                        {tr.resetSectionTitle}
+                      </h2>
+                    </div>
+                    <p className="text-xs text-slate-400">
+                      {tr.resetSectionDesc}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openResetModal("zero")}
+                        className="px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
+                      >
+                        {tr.resetZeroBtn}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openResetModal("wipe")}
+                        className="px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-500/40 text-rose-300 hover:bg-rose-500/10"
+                      >
+                        {tr.resetWipeBtn}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
